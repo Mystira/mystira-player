@@ -7,9 +7,10 @@
 # see the internal Mystira deploy runbook for resource names and token sources.
 #
 # PREREQUISITES (this workflow fails closed until all are true):
-#   1. The production Static Web App, its DNS record and its custom domain
-#      binding exist. Infrastructure is managed in the internal Mystira
-#      infrastructure repository and is NOT provisioned by this workflow.
+#   1. The production Static Web App exists. For the first content upload,
+#      verify_target=bootstrap checks its Azure default hostname before DNS is
+#      bound. Later releases use verify_target=public after domain binding.
+#      Infrastructure is managed in the internal Mystira repository.
 #   2. The `prod-player` environment exists here with required reviewers and a
 #      deployment branch policy limited to `main`.
 #   3. `AZURE_STATIC_WEB_APPS_API_TOKEN_PROD_PLAYER` is set on that environment.
@@ -44,6 +45,16 @@ on:
         type: choice
         options: [block, allow]
         default: block
+      verify_target:
+        description: "bootstrap verifies the SWA default hostname before public DNS binding; public verifies player.mystira.app"
+        type: choice
+        options: [public, bootstrap]
+        default: public
+      bootstrap_url:
+        description: "For verify_target=bootstrap only: https://<default-hostname>.azurestaticapps.net (no trailing slash)"
+        type: string
+        required: false
+        default: ""
 
 # EXHAUSTIVE: the repository default is write on all scopes, so declaring this
 # block drops every scope not listed. Nothing here needs more than read.
@@ -67,10 +78,21 @@ jobs:
           # Compare the FULL ref, not `github.ref_name`: a TAG named `main`
           # also yields ref_name == "main" and would pass a short comparison.
           REF: ${{ github.ref }}
+          VERIFY_TARGET: ${{ inputs.verify_target }}
+          BOOTSTRAP_URL: ${{ inputs.bootstrap_url }}
         run: |
           set -euo pipefail
           if [[ "$REF" != "refs/heads/main" ]]; then
             echo "::error::Production deploys run from the 'main' branch only; this run was dispatched from '$REF'. Open a PR promoting dev -> main, then dispatch again from main."
+            exit 1
+          fi
+          if [[ "$VERIFY_TARGET" == "bootstrap" ]]; then
+            if [[ ! "$BOOTSTRAP_URL" =~ ^https://[a-z0-9-]+(\.[0-9]+)?\.azurestaticapps\.net$ ]]; then
+              echo "::error::Bootstrap verification requires an HTTPS Azure Static Web Apps default hostname without a path."
+              exit 1
+            fi
+          elif [[ "$VERIFY_TARGET" != "public" || -n "$BOOTSTRAP_URL" ]]; then
+            echo "::error::Public verification requires verify_target=public and an empty bootstrap_url."
             exit 1
           fi
           echo "Dispatched from refs/heads/main at $GITHUB_SHA."
@@ -181,7 +203,7 @@ jobs:
     # unconfigured environment name is decorative, not a gate.
     environment:
       name: prod-player
-      url: https://player.mystira.app
+      url: ${{ inputs.verify_target == 'bootstrap' && inputs.bootstrap_url || 'https://player.mystira.app' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -224,13 +246,14 @@ jobs:
       # behind a reported-green upload.
       - name: Verify the live site serves this commit
         env:
-          TARGET_URL: https://player.mystira.app
+          TARGET_URL: ${{ inputs.verify_target == 'bootstrap' && inputs.bootstrap_url || 'https://player.mystira.app' }}
           # `reason` is free-form operator text. It is bound through the env
           # context, NEVER interpolated into the script body: an expression
           # expanded inline is substituted before bash parses the line, so a
           # crafted value would execute. This repo is PUBLIC.
           DEPLOY_REASON: ${{ inputs.reason }}
           INDEXING: ${{ inputs.search_indexing }}
+          VERIFY_TARGET: ${{ inputs.verify_target }}
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5 6 7 8; do
@@ -249,6 +272,7 @@ jobs:
                 echo "| Target | $TARGET_URL |"
                 echo "| Commit | \`$GITHUB_SHA\` |"
                 echo "| Indexing | $INDEXING |"
+                echo "| Verification target | $VERIFY_TARGET |"
                 printf '| Reason | %s |\n' "$DEPLOY_REASON"
                 echo "| Verified | yes — /version.json matches |"
               } >> "$GITHUB_STEP_SUMMARY"
