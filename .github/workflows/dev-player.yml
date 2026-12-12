@@ -65,6 +65,14 @@ jobs:
         with:
           name: player-dist
           path: dist
+      - name: Require deployment token
+        env:
+          SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_DEV_PLAYER }}
+        run: |
+          if [[ -z "${SWA_TOKEN:-}" ]]; then
+            echo "::error::AZURE_STATIC_WEB_APPS_API_TOKEN_DEV_PLAYER is missing from the dev-player environment. Configure the deployment credential before retrying."
+            exit 1
+          fi
       - uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_DEV_PLAYER }}
