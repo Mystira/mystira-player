@@ -1,0 +1,165 @@
+{
+  "lines": [
+    {
+      "sceneId": "spot_table",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "A fire hazard can start a fire, or trap us inside.",
+      "file": "demo-01-01-spot_table-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "spot_table",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "Find the hazard on the table. Tap it.",
+      "file": "demo-02-02-spot_table-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "spot_table_after",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Battery candles are safer than real candles. Same glow, no flame.",
+      "file": "demo-04-04-spot_table_after-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_07",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "The smoke alarm! Smoke is coming from the kitchen!",
+      "file": "demo-05-05-zoe_s3_07-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_07",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "What do you do first?",
+      "file": "demo-06-06-zoe_s3_07-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_07_after",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "The alarm means get out. No looking and no waiting.",
+      "file": "demo-07-07-zoe_s3_07_after-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_08",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Look up! Smoke is filling the top of the room.",
+      "file": "demo-08-08-zoe_s3_08-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_08",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "How do you move?",
+      "file": "demo-09-09-zoe_s3_08-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_08_after",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Smoke rises. Stay low and keep moving to the exit. The air near the floor can still be dangerous.",
+      "file": "demo-10-10-zoe_s3_08_after-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_09",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Oh no! The hall is full of smoke!",
+      "file": "demo-11-11-zoe_s3_09-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_09",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "Which way out?",
+      "file": "demo-12-12-zoe_s3_09-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_09_after",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "The first way was blocked, so we used the second.",
+      "file": "demo-13-13-zoe_s3_09_after-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_10",
+      "lineIndex": 0,
+      "speaker": "skeleton",
+      "text": "My hat is inside! I will be quick!",
+      "file": "demo-14-14-zoe_s3_10-lines-0-skeleton.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_10",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "What do you tell him?",
+      "file": "demo-15-15-zoe_s3_10-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_10_after",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Once you are out, you stay out. Hats can be replaced.",
+      "file": "demo-16-16-zoe_s3_10_after-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_11",
+      "lineIndex": 0,
+      "speaker": "mummy",
+      "text": "Everybody is here! Quick, call the fire service!",
+      "file": "demo-17-zoe_s3_11-lines_0-mummy-kevin-neural-af-south-1.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_11",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "Here in Europe, which emergency number? Tap one.",
+      "file": "demo-18-18-zoe_s3_11-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_12",
+      "lineIndex": 0,
+      "speaker": "operator",
+      "text": "Fire service. What is wrong, and where?",
+      "file": "demo-19-19-zoe_s3_12-lines-0-operator.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_12",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "What do you tell them?",
+      "file": "demo-20-20-zoe_s3_12-task-text-ghost.mp3"
+    },
+    {
+      "sceneId": "zoe_s3_12_after",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Say what is wrong and where you are.",
+      "file": "demo-21-21-zoe_s3_12_after-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "q1",
+      "lineIndex": 0,
+      "speaker": "witch",
+      "text": "This is where I brew. Everything I need is close by!",
+      "file": "demo-22-22-q1-lines-0-witch.mp3"
+    },
+    {
+      "sceneId": "q1_where",
+      "lineIndex": 0,
+      "speaker": "ghost",
+      "text": "Not quite. Let’s find out. Who knows about fire?",
+      "file": "demo-24-24-q1_where-lines-0-ghost.mp3"
+    },
+    {
+      "sceneId": "q1_where",
+      "lineIndex": -2,
+      "speaker": "ghost",
+      "text": "Tap where to look.",
+      "file": "demo-25-25-q1_where-task-text-ghost.mp3"
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "scope": "owner-approved immediate dev demo only; canonical Story media and Release separate",
+  "sourceZipSha256": "A93D38C838EE9C6347101EF615E6270C663D763C77AA0F2839BD0E146189A256",
+  "plates": {
+    "spot_table": {
+      "zipEntry": "layouts/spot_table.jpg",
+      "sha256": "2A668217AD937BCAE966CD08DECEA24FABEE4DDB3D4CB7FC685D5BB779221870",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_table_after": {
+      "zipEntry": "layouts/spot_table_after.jpg",
+      "sha256": "2B62C44C76557AF33F05C374A21CA68CB225080DC1E981584A7EFD3254D2AC56",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_07": {
+      "zipEntry": "layouts/zoe_s3_07.jpg",
+      "sha256": "CE8477A9FC638BF14A51F46AE526867383931C7B955CE59E4E3249B58FF13448",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_08_after": {
+      "zipEntry": "layouts/zoe_s3_08_after.jpg",
+      "sha256": "3C99B4B23B7BC983838E4B99C216C2A7241EF775BD2B95535A37692780A5CDEE",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_09_after": {
+      "zipEntry": "layouts/zoe_s3_09_after.jpg",
+      "sha256": "D84969F4F6AE554027C328F35505C329F38FD47C3E09C83BB1EF100D928CD150",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_10": {
+      "zipEntry": "layouts/zoe_s3_10.jpg",
+      "sha256": "C439BB8F01D8BF8DCBD2108E5E37D708AA63B931325C97B339333861EDB3D457",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_11": {
+      "zipEntry": "layouts/zoe_s3_11.jpg",
+      "sha256": "E11E345753EB92307D747C821D0DCEBA3DA373DD07947D6DDD87023D67B885A2",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_11_after": {
+      "zipEntry": "layouts/zoe_s3_11_after.jpg",
+      "sha256": "885FC3A55A5865C8866C506BCDBFE50F52C20682DF1ACD3F72B11F642EDE97C2",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_12": {
+      "zipEntry": "layouts/zoe_s3_12.jpg",
+      "sha256": "893E3FA54231D54BE0E472C71FF97223EBDE21BD4EFAE29DA16FE0BFB8F6A69E",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_12_after": {
+      "zipEntry": "layouts/zoe_s3_12_after.jpg",
+      "sha256": "1F72AC9C5687A808C3B7E6C4E0C65E98CD40DA58859DE72266DBB05B96AB813B",
+      "width": 1376,
+      "height": 768
+    },
+    "q1": {
+      "zipEntry": "layouts/q1.jpg",
+      "sha256": "CCE3721E7B7B8727AA4E907AAFB941E15723A6CE5C3120AE67657F59B8513A7F",
+      "width": 1376,
+      "height": 768
+    },
+    "q1_where": {
+      "zipEntry": "layouts/q1_where.jpg",
+      "sha256": "3527BFBC1DC550101706C243BD101E75DAB1FE6A3DA72C589F02C7055637CB2B",
+      "width": 1376,
+      "height": 768
+    },
+    "q1_find": {
+      "zipEntry": "layouts/q1_find.jpg",
+      "sha256": "C09BF20A193EE3F4892633436F11E677BB76166C5DD4976F4090699AAA966C1A",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_corner": {
+      "zipEntry": "layouts/spot_corner.jpg",
+      "sha256": "EF6DB30F4095D37B82F3524650E2E532E1D1F360EA812EEB35FC11C7EF2F14B2",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_corner_after": {
+      "zipEntry": "layouts/spot_corner_after.jpg",
+      "sha256": "7ECB1D3FF7E76CBAE2FD81A6D0D10E8B3C7C0510ACC378F83D4EB4E1C1E2C9DA",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_backdoor": {
+      "zipEntry": "layouts/spot_backdoor.jpg",
+      "sha256": "95B60AF622194B0FA83374B8A2F9E048B5BF0CEE02D6CEFD7BA3F5805AC0A6FC",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_backdoor_after": {
+      "zipEntry": "layouts/spot_backdoor_after.jpg",
+      "sha256": "E9AD14C3666005137C2500E3274C2277D7581D015E2F992A00399D354D929551",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_lights": {
+      "zipEntry": "layouts/spot_lights.jpg",
+      "sha256": "BD1BB2E3CA5D33A86223FC66EA6E3A922B65FF5EC340DF6668C2433219D99AE6",
+      "width": 1376,
+      "height": 768
+    },
+    "spot_lights_after": {
+      "zipEntry": "layouts/spot_lights_after.jpg",
+      "sha256": "F5AEBEDE42A265AC2F1FE9762D71CC8C3F1913836C104D5980DD87E3CD2CEFB1",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_06": {
+      "zipEntry": "layouts/max_s2_06.jpg",
+      "sha256": "F32E6B1E73519D1ED6FB2DDB3980837E43DF8F9D43AD935137E830D2B433B37E",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_06_after": {
+      "zipEntry": "layouts/max_s2_06_after.jpg",
+      "sha256": "63B9254F542FF293BFDCF9424D9EE083EE7D33B1DE927DC0830376CBA29A5C8E",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_07_after": {
+      "zipEntry": "layouts/max_s2_07_after.jpg",
+      "sha256": "CEC8E5E02A19BB329C8B09FF8BE17DC888D2089478BDEE64E37FADA84B0C4AAC",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_08_after": {
+      "zipEntry": "layouts/max_s2_08_after.jpg",
+      "sha256": "0358CAA56B9828D8658A4B3FD45FA6945ABB11E5CA3B6CCD52988E031D1A4A09",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_09_after": {
+      "zipEntry": "layouts/max_s2_09_after.jpg",
+      "sha256": "376A54397EA5AAD4C8E796A3D4DA7DA2EE57B6D604D5984F88CF1E75BF4B67A4",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_10": {
+      "zipEntry": "layouts/max_s2_10.jpg",
+      "sha256": "6CA076DD7A3668EA639D7458A217E5D8FC956FC8C938DC379FA56AD62079B450",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s1_02": {
+      "zipEntry": "layouts/zoe_s1_02.jpg",
+      "sha256": "EF87B04386616AD200077D790017A6A40F611EB43E58D8B490965DED1FE2FDDE",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_03": {
+      "zipEntry": "layouts/zoe_s2_03.jpg",
+      "sha256": "E627F63F3D8B3925E041730862B54BF5064E8CC70F3AD93733D6C620B8A7D610",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_03_after": {
+      "zipEntry": "layouts/zoe_s2_03_after.jpg",
+      "sha256": "F3A1958DF17FC89D706830973DCBB30A26E7DF97840D9CD12633D340A3601E0C",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_04": {
+      "zipEntry": "layouts/zoe_s2_04.jpg",
+      "sha256": "BA4B7644D4C8152AFDD6524321D829B10CDB3F4B531B6A9FE2F5499BE79783D3",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_04_after": {
+      "zipEntry": "layouts/zoe_s2_04_after.jpg",
+      "sha256": "107306E4043F614E6E6B1A14655BE503CF7600B36019100EF714B23ACF8601F7",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_05": {
+      "zipEntry": "layouts/zoe_s2_05.jpg",
+      "sha256": "FFF8D310E89B27B9EC99E768603141CF3FDAC4C05F469BDA12B63C9BEF8C447E",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_05_after": {
+      "zipEntry": "layouts/zoe_s2_05_after.jpg",
+      "sha256": "B4770BC45C9C9D49390DF9A4C52D713CF78A38B4D8870B6A0424D5186910CC80",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s2_06": {
+      "zipEntry": "layouts/zoe_s2_06.jpg",
+      "sha256": "E045B8C0764E4A0EE8B05929171B046D2A57518E14C58AE5E82852FE1ABFCE83",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_07_after": {
+      "zipEntry": "layouts/zoe_s3_07_after.jpg",
+      "sha256": "78864C3E2E5B29F3FC8145C14530C896A62790246774D0705FDEFFE9911B4821",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_08": {
+      "zipEntry": "layouts/zoe_s3_08.jpg",
+      "sha256": "B6D1154D9BFAC4043BDEF1BDE9A5590AE7069764A317CBB08782EDB11246578B",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_09": {
+      "zipEntry": "layouts/zoe_s3_09.jpg",
+      "sha256": "F9F18AC18FAF81C1C3E3E7A7A82A1C3D3A537188F7201FFD6EAF39DD8E87EFE7",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_s3_10_after": {
+      "zipEntry": "layouts/zoe_s3_10_after.jpg",
+      "sha256": "C5746EA9901C6331A096901E0C500BF5019A91913B971950D3A730A9692AB3A3",
+      "width": 1376,
+      "height": 768
+    },
+    "zoe_end": {
+      "zipEntry": "layouts/zoe_end.jpg",
+      "sha256": "239925E6339734348EA9FCB1CC12E9334A96C0CBA0EC41D110B3428D96E51F1F",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_01": {
+      "zipEntry": "layouts/max_s1_01.jpg",
+      "sha256": "4935DE13CB934A05FE13B9E88D0E2CD05B4A9A37D9FF2BD9CE33C8EE70F771C4",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_01_after": {
+      "zipEntry": "layouts/max_s1_01_after.jpg",
+      "sha256": "15CFD0FD1B77C9DE38004251271E5FFCAE36AF881BB2254B40FB611F6FC4387D",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_02": {
+      "zipEntry": "layouts/max_s1_02.jpg",
+      "sha256": "151F803C98DAFBF89097B92E4918162F68169F955D90BA0AD44EC47D9EB5B9F3",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_02_after": {
+      "zipEntry": "layouts/max_s1_02_after.jpg",
+      "sha256": "F825B6EAF31DB62D1CC240FB3C2A91C046A2BA68DEC1AE6D2EF21683E1787E79",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_03": {
+      "zipEntry": "layouts/max_s1_03.jpg",
+      "sha256": "5DC5AF22190B87442DC17AC82FC3305ECC6132E41D152ECA6F92786FFB9FABE9",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_03_after": {
+      "zipEntry": "layouts/max_s1_03_after.jpg",
+      "sha256": "6EB03CAFB987B1B13E397353834D4E81B20CD35B8F3E142D48417A45F3D8CE34",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_04": {
+      "zipEntry": "layouts/max_s1_04.jpg",
+      "sha256": "EF41B3A7656C90A8A576517EF9432A31769858C8061D7D5CFC170097D71B5321",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_04_after": {
+      "zipEntry": "layouts/max_s1_04_after.jpg",
+      "sha256": "B6F143FADF1B547BF82CD6045752007DC02DEA4C5A4E701A90A24124A343491B",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s1_05": {
+      "zipEntry": "layouts/max_s1_05.jpg",
+      "sha256": "A44778D2BE53E0E8E2AAAEA82D66A5EDC33DF099E986132800F5F49A4D846B37",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_07": {
+      "zipEntry": "layouts/max_s2_07.jpg",
+      "sha256": "70D45CA14219BE7AB816AE2ED9B5479CFA04D6968D19CA4F1755D2E3FE976165",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_08": {
+      "zipEntry": "layouts/max_s2_08.jpg",
+      "sha256": "584A189ACAC2CD24A2C800967C017BEDC31C041C715A525F086B4A29AA7AA578",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s2_09": {
+      "zipEntry": "layouts/max_s2_09.jpg",
+      "sha256": "92B49DEF66B442D8181CFDC9E28B4045A35255606328A939D48D3A5917BA41FD",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_11": {
+      "zipEntry": "layouts/max_s3_11.jpg",
+      "sha256": "4702717E6B52F69ED7FAD4A75202847543BAF4CB77B1CA4F7D869146E129CE17",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_11_after": {
+      "zipEntry": "layouts/max_s3_11_after.jpg",
+      "sha256": "C70597F372E02D5C7106CFEE9A2DF5C79816FD22F7D1996248B616FB69FAD874",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_12": {
+      "zipEntry": "layouts/max_s3_12.jpg",
+      "sha256": "198C7760BF77A7997E462834F47C8DBCD038E5AAFC152105B7CDE82C8054B83A",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_12_after": {
+      "zipEntry": "layouts/max_s3_12_after.jpg",
+      "sha256": "BA37CA7A38EDB139C62892C5DE97683C9357786EBB82155DB8ADA35467BFCC85",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_13": {
+      "zipEntry": "layouts/max_s3_13.jpg",
+      "sha256": "C173B7F12313F52D7EAE11B469C7F9CFE08E3644F8C437B48F6E0D023465F1EF",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_13_after": {
+      "zipEntry": "layouts/max_s3_13_after.jpg",
+      "sha256": "AC0ED13C18778A35AE22694AD9F8E079E9880E77277B12E3667023E146DC3FBF",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_14": {
+      "zipEntry": "layouts/max_s3_14.jpg",
+      "sha256": "4F1CEE524BA3A4B3CB4D945203F46BABF73055E3A97543AB41D9A4F37DF955E9",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_14_after": {
+      "zipEntry": "layouts/max_s3_14_after.jpg",
+      "sha256": "807F924349BD0092EBE7602D0C9B52818B15AB696CC5190FC89FECA7F1F5A02F",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_15": {
+      "zipEntry": "layouts/max_s3_15.jpg",
+      "sha256": "AB006251C068DE43524C6318741473CF475CC0ED2413C466F5AB63B64830F041",
+      "width": 1376,
+      "height": 768
+    },
+    "max_s3_15_after": {
+      "zipEntry": "layouts/max_s3_15_after.jpg",
+      "sha256": "65BC031A41102DAE679E83353AD545A81727FA91C8914EFD73CBC533AABB0DF2",
+      "width": 1376,
+      "height": 768
+    },
+    "max_end": {
+      "zipEntry": "layouts/max_end.jpg",
+      "sha256": "19ECC8885F63C23D36AD0CDAD0986401E2F16D5D3A5AF3AC54B0E2BC70781372",
+      "width": 1376,
+      "height": 768
+    },
+    "q1_verify": {
+      "zipEntry": "layouts/q1_verify.jpg",
+      "sha256": "39842ED25CFF9B11DB7FD611F613EAD66E33D8142287CD0AA9D82F5233E5492B",
+      "width": 1376,
+      "height": 768
+    },
+    "q2_where": {
+      "zipEntry": "layouts/q2_where.jpg",
+      "sha256": "3B6919F630D19889F805FA9707E935D2EFEF4099D00859984A28159986431E03",
+      "width": 1376,
+      "height": 768
+    },
+    "q2_verify": {
+      "zipEntry": "layouts/q2_verify.jpg",
+      "sha256": "240F5B5A9658B135B67409A0845BA5B140DED63921735B790A8C434B9C9A3355",
+      "width": 1376,
+      "height": 768
+    },
+    "q3_where": {
+      "zipEntry": "layouts/q3_where.jpg",
+      "sha256": "D3123286C26728C025C974F882BEC3CDAAFDB177CA3985CE3D866BAAE5349522",
+      "width": 1376,
+      "height": 768
+    },
+    "q3_find": {
+      "zipEntry": "layouts/q3_find.jpg",
+      "sha256": "53380188F3C385C4D0D4D60F78F9EF1A47F27030A36D01F0F2CE3CA771F95960",
+      "width": 1376,
+      "height": 768
+    },
+    "q3_verify": {
+      "zipEntry": "layouts/q3_verify.jpg",
+      "sha256": "0678A6223AD5818EFF1168F7282F43DC1987859237F86A941B37B80BB1452EDD",
+      "width": 1376,
+      "height": 768
+    }
+  }
+}

@@ -5,7 +5,7 @@
 | Status | v1.1, final, issued to the team |
 | Date | 24 November 2026 |
 | Format | Mystira story YAML, schema version `2.1` |
-| Companion docs | [PRD](./prd.md) v0.8, [Technical Specification](./tech-spec.md) v1.5 |
+| Companion docs | [PRD](./prd.md) v0.9, [Technical Specification](./tech-spec.md) v1.6, [PRD 07](./prd-07-seven-interactions.md) |
 | Full example | [`content/manor/pumpkin-gate.story.yaml`](../content/manor/pumpkin-gate.story.yaml), validated against the schema and every rule in section 10 |
 
 > Public document. It describes how a story or lesson is written for the player. It does not describe how Mystira chooses what a child gets.
@@ -20,7 +20,7 @@ Version `2.1` adds lessons, dialogue, 2D staging and two new interactions to the
 - a `2.1` file that uses none of the additions is a plain story;
 - nothing that exists today is renamed, removed or given a new meaning.
 
-Mystira stories also carry engine fields (developmental and progression data on branches and scenes). The player accepts them and ignores them. They are not described here, and demo content leaves them out.
+Mystira stories also carry engine fields (developmental and progression data on branches and scenes). The authoring validator accepts them as opaque fields, and public demo content leaves them out. Acceptance by this schema is not permission to send private fields to the player: a private engine must project only the fields needed for the rendered Step before delivery.
 
 **Required fields stay required.** The additions are optional, but every field the `2.0` format requires is still required in a `2.1` file (section 3). The snippets in sections 4 to 7 are excerpts that show only the new fields; copy the full example file, not a snippet, when starting a new lesson.
 
@@ -31,8 +31,8 @@ Names are `snake_case`, as in the existing format. Media fields hold a Mystira m
 ```
 content/manor/
   hub.yaml                    the Manor front hall (player-only; not a story)
-  pumpkin-gate.story.yaml     one lesson = one story file
-  fire-door.story.yaml        stretch
+  fire-door.story.yaml        minimum submission lesson once reviewed
+  pumpkin-gate.story.yaml     second lesson target and validated example
   assets/                     images and audio, referenced by relative path
 ```
 
@@ -54,8 +54,9 @@ Required on every scene: `id`, `title`, `type`, `active_character` (may be `null
 | `music_palette` | host only |
 | `scenes[]`: `id`, `title`, `type`, `description`, `next_scene`, `active_character` | **used** |
 | `scenes[].media`: `image`, `audio`, `video` | **used**: background, narration audio, video |
-| `scenes[].narration_timestamps` | **used**: read-along highlight |
+| `scenes[].narration_timestamps` | **schema-validated, not yet rendered**: future read-along highlight (PRD 08) |
 | `scenes[].music` (`profile` and the rest) | **used**: `profile` is passed to the host as a hint |
+| `scenes[].auto_advance` | **used**: optional boolean; after dialogue audio finishes on a continue scene, move to the next scene while keeping Next visible. Without available audio, wait for a tap. |
 | `scenes[].branches[]`: `choice`, `next_scene`, `id` | **used**: one choice button per branch |
 | `scenes[].objects[]`: `id`, `label`, `geometry` | **used**: tap targets (section 5) |
 | `scenes[].branches[]`: `object_id`, `verb` | **used**: what tapping an object does |
@@ -122,6 +123,23 @@ characters:
     host_slot: null                       # NEW: a slot the host may fill on this scene
 ```
 
+Spec 2 supports optional practice outcomes for choice and hotspot scenes. The map keys are the stable submitted branch IDs or hotspot `object_id` values. When outcomes are used, choice branches require explicit unique IDs. Wrong IDs can carry `on_wrong`; only the correct choice ID can carry `on_correct`:
+
+```yaml
+practice:
+  answer: { branch: video }
+  hint: { text: "Listen to Kai again." }
+  outcomes:
+    teacher:
+      on_wrong: { text: "Kai heard it from a video, not a teacher." }
+    video:
+      on_correct:
+        image: { src: assets/kai-shows-video.webp, alt: "Kai shows Milo the video on a tablet" }
+        line: { text: "Kai shows Milo the video he saw.", audio: null }
+```
+
+Each outcome entry has exactly one of `on_wrong` or `on_correct`; the latter is choice-only. Text and image alt text must be non-blank. If there is no keyed wrong message, feedback falls back to per-try `on_wrong`, then `hint`, then “Not yet. Try again.” Without `on_correct`, a correct choice keeps its existing progression. With it, the image and line appear before Next; narration must finish or be explicitly skipped before Next is enabled. Narration off or unavailable never blocks the text path. Check scenes cannot use practice outcomes or expose answer-keyed data.
+
 `slot` takes `left`, `center` or `right`, the 2D subset of the existing `stage_slot` values. `reactions` takes `jump`, `startle` or `wave`; tapping the character plays one, and it never counts as an answer.
 
 ### Sequence and inspect
@@ -135,7 +153,7 @@ Choices and tap targets already exist in the format. The two interactions that d
     interaction:                          # NEW
       kind: sequence
       items:
-        - { id: eye,  label: "I saw it myself",        image: assets/eye.webp }
+        - { id: eye,  label: "I saw it myself",        image: assets/eye.webp, alt: "An eye" }
         - { id: book, label: "I learned it from a book" }
         - { id: ear,  label: "Someone told me" }
     practice: { answer: { order: [eye, book, ear] }, hint: { text: "Which one is the surest?" } }
@@ -157,7 +175,7 @@ Choices and tap targets already exist in the format. The two interactions that d
     practice: { answer: { parts: [link, price] }, hint: { text: "What do they want you to give them?" } }
 ```
 
-Inspect documents use invented names, brands and `*.example` domains only.
+Inspect documents use invented names, brands and `*.example` domains only. Their `link` and `button` parts are inert text to mark, never navigation or credential forms. Parts need unique IDs and nonblank text; any part image needs nonblank `alt` text. `min_marks` defaults to 1 and cannot exceed the part count. A practice answer must name unique part IDs and meet that minimum. With `min_marks: 0`, an empty answer is valid and the player offers an explicit “Nothing is wrong” action.
 
 ## 5. Tap targets (hotspots)
 
@@ -217,14 +235,15 @@ lesson:
       title: What do they want?
       scenes: [what_do_they_want]
   checks:
-    - id: day3
-      title: Day 3 check
+    - id: assessment
+      title: Assessment
       questions:
         - id: q1
           scene: q1_free_coins            # a scene in scenes[]
           answer: { branch: who }         # branch | object | order | parts
           research: [q1_where, q1_find, q1_verify, q1_use]
-    - id: day5
+    - id: follow_up_assessment
+      title: Follow-up assessment
       questions: [...]                    # choices, plus one inspect question
   result:
     scene: gate_opens
@@ -286,16 +305,27 @@ doors:
   - { story: fire-door.story.yaml,    label: The Fire Door,    bounds: [0.25, 0.20, 0.16, 0.60], state: locked }
 ```
 
+This snippet reflects the existing Pumpkin Gate fixture. The Kiroween submission hub must open the Fire Door only after its reviewed fire-safety content is present; its current locked state is not the approved submission priority.
+
 ## 10. Validation
 
 A Kiro hook and a CI step run `scripts/check-content.py schema/story-schema-2.1.json <file>` on every content file. It checks the `2.1` schema and these rules:
 
 - the file is valid Mystira story content (required story fields present);
 - every `lesson`, `practice`, `answer`, `object_id` and `cast` reference resolves;
+- outcome keys resolve to unique explicit choice IDs or unique hotspot object IDs, and duplicate YAML map keys are rejected;
 - no check scene has `practice`, `task` or `reveal`;
 - object and door boxes lie inside the picture and do not overlap;
 - interactions are within their limits (choices 2 to 4, targets 2 to 6, sequence 3 to 5, inspect parts 3 to 8);
 - any interaction the build does not support raises a warning, not a failure;
 - demo profiles hold only the fields in section 8, and every version they name exists.
+
+**This check is not a publication check.** A passing problem count says nothing about whether a story can publish, and every run says so (`publication: not checked`). Add `--publication` to count publication holds as problems. The holds come from the speech rule agreed by Story, Admin/Host and the Player (S8, staged-scenes requirement 13.13):
+
+- `lines: []` is intended silence: no dialogue line and no narration from `description`. The scene's `task`, question and feedback still speak.
+- A scene with **no `lines` key** has unresolved speech intent and cannot publish until its content owner supplies lines or approves `lines: []`. The local demo still narrates its `description` (with its clip), as labelled unresolved demo behaviour; a Host never derives speech from `description`.
+- `lines: []` beside a recorded `media.audio` clip cannot publish until the clip is classified: speech moves to authored `lines` with their own audio, and a non-speech effect becomes a Host-played cue.
+
+`python -m unittest scripts/test_check_content.py` tests these holds.
 
 The schema in this repository is the **player view**: it accepts every Mystira story, describes the fields above, and accepts engine fields as opaque values. Mystira's own importer validates against the full schema, which this repository does not carry.

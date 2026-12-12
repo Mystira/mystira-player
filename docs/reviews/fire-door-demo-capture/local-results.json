@@ -1,0 +1,575 @@
+{
+  "scope": "local Vite capture build, not deployed Player",
+  "results": [
+    {
+      "scene": "spot_table",
+      "width": 1440,
+      "sha256": "2A668217AD937BCAE966CD08DECEA24FABEE4DDB3D4CB7FC685D5BB779221870",
+      "src": "/mummys-party/layouts/spot_table.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 4
+    },
+    {
+      "scene": "spot_table_after",
+      "width": 1440,
+      "sha256": "2B62C44C76557AF33F05C374A21CA68CB225080DC1E981584A7EFD3254D2AC56",
+      "src": "/mummys-party/layouts/spot_table_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_07",
+      "width": 1440,
+      "sha256": "CE8477A9FC638BF14A51F46AE526867383931C7B955CE59E4E3249B58FF13448",
+      "src": "/mummys-party/layouts/zoe_s3_07.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_08_after",
+      "width": 1440,
+      "sha256": "3C99B4B23B7BC983838E4B99C216C2A7241EF775BD2B95535A37692780A5CDEE",
+      "src": "/mummys-party/layouts/zoe_s3_08_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_09_after",
+      "width": 1440,
+      "sha256": "D84969F4F6AE554027C328F35505C329F38FD47C3E09C83BB1EF100D928CD150",
+      "src": "/mummys-party/layouts/zoe_s3_09_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_10",
+      "width": 1440,
+      "sha256": "C439BB8F01D8BF8DCBD2108E5E37D708AA63B931325C97B339333861EDB3D457",
+      "src": "/mummys-party/layouts/zoe_s3_10.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_11",
+      "width": 1440,
+      "sha256": "E11E345753EB92307D747C821D0DCEBA3DA373DD07947D6DDD87023D67B885A2",
+      "src": "/mummys-party/layouts/zoe_s3_11.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_11_after",
+      "width": 1440,
+      "sha256": "885FC3A55A5865C8866C506BCDBFE50F52C20682DF1ACD3F72B11F642EDE97C2",
+      "src": "/mummys-party/layouts/zoe_s3_11_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_12",
+      "width": 1440,
+      "sha256": "893E3FA54231D54BE0E472C71FF97223EBDE21BD4EFAE29DA16FE0BFB8F6A69E",
+      "src": "/mummys-party/layouts/zoe_s3_12.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_12_after",
+      "width": 1440,
+      "sha256": "1F72AC9C5687A808C3B7E6C4E0C65E98CD40DA58859DE72266DBB05B96AB813B",
+      "src": "/mummys-party/layouts/zoe_s3_12_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "q1",
+      "width": 1440,
+      "sha256": "CCE3721E7B7B8727AA4E907AAFB941E15723A6CE5C3120AE67657F59B8513A7F",
+      "src": "/mummys-party/layouts/q1.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "q1_where",
+      "width": 1440,
+      "sha256": "3527BFBC1DC550101706C243BD101E75DAB1FE6A3DA72C589F02C7055637CB2B",
+      "src": "/mummys-party/layouts/q1_where.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 3
+    },
+    {
+      "scene": "q1_find",
+      "width": 1440,
+      "sha256": "C09BF20A193EE3F4892633436F11E677BB76166C5DD4976F4090699AAA966C1A",
+      "src": "/mummys-party/layouts/q1_find.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 3
+    },
+    {
+      "scene": "spot_corner",
+      "width": 1440,
+      "sha256": "EF6DB30F4095D37B82F3524650E2E532E1D1F360EA812EEB35FC11C7EF2F14B2",
+      "src": "/mummys-party/layouts/spot_corner.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 3
+    },
+    {
+      "scene": "spot_corner_after",
+      "width": 1440,
+      "sha256": "7ECB1D3FF7E76CBAE2FD81A6D0D10E8B3C7C0510ACC378F83D4EB4E1C1E2C9DA",
+      "src": "/mummys-party/layouts/spot_corner_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_backdoor",
+      "width": 1440,
+      "sha256": "95B60AF622194B0FA83374B8A2F9E048B5BF0CEE02D6CEFD7BA3F5805AC0A6FC",
+      "src": "/mummys-party/layouts/spot_backdoor.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 3
+    },
+    {
+      "scene": "spot_backdoor_after",
+      "width": 1440,
+      "sha256": "E9AD14C3666005137C2500E3274C2277D7581D015E2F992A00399D354D929551",
+      "src": "/mummys-party/layouts/spot_backdoor_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_lights",
+      "width": 1440,
+      "sha256": "BD1BB2E3CA5D33A86223FC66EA6E3A922B65FF5EC340DF6668C2433219D99AE6",
+      "src": "/mummys-party/layouts/spot_lights.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 3
+    },
+    {
+      "scene": "spot_lights_after",
+      "width": 1440,
+      "sha256": "F5AEBEDE42A265AC2F1FE9762D71CC8C3F1913836C104D5980DD87E3CD2CEFB1",
+      "src": "/mummys-party/layouts/spot_lights_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_06",
+      "width": 1440,
+      "sha256": "F32E6B1E73519D1ED6FB2DDB3980837E43DF8F9D43AD935137E830D2B433B37E",
+      "src": "/mummys-party/layouts/max_s2_06.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_06_after",
+      "width": 1440,
+      "sha256": "63B9254F542FF293BFDCF9424D9EE083EE7D33B1DE927DC0830376CBA29A5C8E",
+      "src": "/mummys-party/layouts/max_s2_06_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_07_after",
+      "width": 1440,
+      "sha256": "CEC8E5E02A19BB329C8B09FF8BE17DC888D2089478BDEE64E37FADA84B0C4AAC",
+      "src": "/mummys-party/layouts/max_s2_07_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_08_after",
+      "width": 1440,
+      "sha256": "0358CAA56B9828D8658A4B3FD45FA6945ABB11E5CA3B6CCD52988E031D1A4A09",
+      "src": "/mummys-party/layouts/max_s2_08_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_09_after",
+      "width": 1440,
+      "sha256": "376A54397EA5AAD4C8E796A3D4DA7DA2EE57B6D604D5984F88CF1E75BF4B67A4",
+      "src": "/mummys-party/layouts/max_s2_09_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_10",
+      "width": 1440,
+      "sha256": "6CA076DD7A3668EA639D7458A217E5D8FC956FC8C938DC379FA56AD62079B450",
+      "src": "/mummys-party/layouts/max_s2_10.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_table",
+      "width": 390,
+      "sha256": "2A668217AD937BCAE966CD08DECEA24FABEE4DDB3D4CB7FC685D5BB779221870",
+      "src": "/mummys-party/layouts/spot_table.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_table_after",
+      "width": 390,
+      "sha256": "2B62C44C76557AF33F05C374A21CA68CB225080DC1E981584A7EFD3254D2AC56",
+      "src": "/mummys-party/layouts/spot_table_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_07",
+      "width": 390,
+      "sha256": "CE8477A9FC638BF14A51F46AE526867383931C7B955CE59E4E3249B58FF13448",
+      "src": "/mummys-party/layouts/zoe_s3_07.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_08_after",
+      "width": 390,
+      "sha256": "3C99B4B23B7BC983838E4B99C216C2A7241EF775BD2B95535A37692780A5CDEE",
+      "src": "/mummys-party/layouts/zoe_s3_08_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_09_after",
+      "width": 390,
+      "sha256": "D84969F4F6AE554027C328F35505C329F38FD47C3E09C83BB1EF100D928CD150",
+      "src": "/mummys-party/layouts/zoe_s3_09_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_10",
+      "width": 390,
+      "sha256": "C439BB8F01D8BF8DCBD2108E5E37D708AA63B931325C97B339333861EDB3D457",
+      "src": "/mummys-party/layouts/zoe_s3_10.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_11",
+      "width": 390,
+      "sha256": "E11E345753EB92307D747C821D0DCEBA3DA373DD07947D6DDD87023D67B885A2",
+      "src": "/mummys-party/layouts/zoe_s3_11.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_11_after",
+      "width": 390,
+      "sha256": "885FC3A55A5865C8866C506BCDBFE50F52C20682DF1ACD3F72B11F642EDE97C2",
+      "src": "/mummys-party/layouts/zoe_s3_11_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_12",
+      "width": 390,
+      "sha256": "893E3FA54231D54BE0E472C71FF97223EBDE21BD4EFAE29DA16FE0BFB8F6A69E",
+      "src": "/mummys-party/layouts/zoe_s3_12.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "zoe_s3_12_after",
+      "width": 390,
+      "sha256": "1F72AC9C5687A808C3B7E6C4E0C65E98CD40DA58859DE72266DBB05B96AB813B",
+      "src": "/mummys-party/layouts/zoe_s3_12_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "q1",
+      "width": 390,
+      "sha256": "CCE3721E7B7B8727AA4E907AAFB941E15723A6CE5C3120AE67657F59B8513A7F",
+      "src": "/mummys-party/layouts/q1.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "q1_where",
+      "width": 390,
+      "sha256": "3527BFBC1DC550101706C243BD101E75DAB1FE6A3DA72C589F02C7055637CB2B",
+      "src": "/mummys-party/layouts/q1_where.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "q1_find",
+      "width": 390,
+      "sha256": "C09BF20A193EE3F4892633436F11E677BB76166C5DD4976F4090699AAA966C1A",
+      "src": "/mummys-party/layouts/q1_find.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_corner",
+      "width": 390,
+      "sha256": "EF6DB30F4095D37B82F3524650E2E532E1D1F360EA812EEB35FC11C7EF2F14B2",
+      "src": "/mummys-party/layouts/spot_corner.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_corner_after",
+      "width": 390,
+      "sha256": "7ECB1D3FF7E76CBAE2FD81A6D0D10E8B3C7C0510ACC378F83D4EB4E1C1E2C9DA",
+      "src": "/mummys-party/layouts/spot_corner_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_backdoor",
+      "width": 390,
+      "sha256": "95B60AF622194B0FA83374B8A2F9E048B5BF0CEE02D6CEFD7BA3F5805AC0A6FC",
+      "src": "/mummys-party/layouts/spot_backdoor.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_backdoor_after",
+      "width": 390,
+      "sha256": "E9AD14C3666005137C2500E3274C2277D7581D015E2F992A00399D354D929551",
+      "src": "/mummys-party/layouts/spot_backdoor_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_lights",
+      "width": 390,
+      "sha256": "BD1BB2E3CA5D33A86223FC66EA6E3A922B65FF5EC340DF6668C2433219D99AE6",
+      "src": "/mummys-party/layouts/spot_lights.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "spot_lights_after",
+      "width": 390,
+      "sha256": "F5AEBEDE42A265AC2F1FE9762D71CC8C3F1913836C104D5980DD87E3CD2CEFB1",
+      "src": "/mummys-party/layouts/spot_lights_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_06",
+      "width": 390,
+      "sha256": "F32E6B1E73519D1ED6FB2DDB3980837E43DF8F9D43AD935137E830D2B433B37E",
+      "src": "/mummys-party/layouts/max_s2_06.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_06_after",
+      "width": 390,
+      "sha256": "63B9254F542FF293BFDCF9424D9EE083EE7D33B1DE927DC0830376CBA29A5C8E",
+      "src": "/mummys-party/layouts/max_s2_06_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_07_after",
+      "width": 390,
+      "sha256": "CEC8E5E02A19BB329C8B09FF8BE17DC888D2089478BDEE64E37FADA84B0C4AAC",
+      "src": "/mummys-party/layouts/max_s2_07_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_08_after",
+      "width": 390,
+      "sha256": "0358CAA56B9828D8658A4B3FD45FA6945ABB11E5CA3B6CCD52988E031D1A4A09",
+      "src": "/mummys-party/layouts/max_s2_08_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_09_after",
+      "width": 390,
+      "sha256": "376A54397EA5AAD4C8E796A3D4DA7DA2EE57B6D604D5984F88CF1E75BF4B67A4",
+      "src": "/mummys-party/layouts/max_s2_09_after.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    },
+    {
+      "scene": "max_s2_10",
+      "width": 390,
+      "sha256": "6CA076DD7A3668EA639D7458A217E5D8FC956FC8C938DC379FA56AD62079B450",
+      "src": "/mummys-party/layouts/max_s2_10.jpg",
+      "naturalWidth": 1376,
+      "naturalHeight": 768,
+      "castCount": 0,
+      "layerCount": 0,
+      "hotspotCount": 0
+    }
+  ],
+  "actions": [
+    {
+      "scene": "q1_where",
+      "result": "poster hover, focus and branch to q1_find passed"
+    },
+    {
+      "scene": "q1_find",
+      "result": "paper row hover and branch to q1_verify passed; rows 4-6 remain printed-only"
+    },
+    {
+      "scene": "q1_where",
+      "width": 390,
+      "result": "three semantic choices visible in left-to-right artwork order"
+    },
+    {
+      "scene": "zoe_s3_11",
+      "width": 390,
+      "result": "three phone choices visible below painted phone screen"
+    }
+  ]
+}

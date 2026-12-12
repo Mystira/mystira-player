@@ -1,0 +1,304 @@
+{
+  "schema": "mystira.player.fire_door_max_capture.v1",
+  "scope": "Local preview traversal of the Max lesson path on this branch, isolated port 4197/4198. This is build evidence, NOT served verification: dev.player.mystira.app is unchanged until this merges and deploys.",
+  "sourceZipSha256": "A93D38C838EE9C6347101EF615E6270C663D763C77AA0F2839BD0E146189A256",
+  "storyManifest": "mystira-workspace ede5ec4651887bfbb9745b550867add764afd533 docs/reviews/fire-door-full-story-source-manifest-2026-12-04.json",
+  "stageHandoff": "mystira-workspace PR #5759 docs/reviews/fire-door-max-plan-phone-implementation-slice-2026-12-04.md",
+  "answerPolicy": "Correct answer at every choice, from practice.answer.branch in the authored YAML. Sign exercise marks lines 2, 3, 4; order exercise places Get low, Find the clear door, Go out, Meet at the lamp post, Call the fire service \u2014 both per the 2026-12-04 baseline trace.",
+  "coverageBoundary": "Scene-ID coverage on the correct-answer route. Wrong-answer feedback branches, the Choice practice / Sequence / Inspect entry points, and audible checks were not traversed.",
+  "runs": {
+    "desktop1440": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "steps": 43,
+      "endedBecause": "no stage element",
+      "maxScenesReachedInOrder": [
+        "max_s1_01",
+        "max_s1_01_after",
+        "max_s1_02",
+        "max_s1_02_after",
+        "max_s1_03",
+        "max_s1_03_after",
+        "max_s1_04",
+        "max_s1_04_after",
+        "max_s1_05",
+        "max_s2_06",
+        "max_s2_06_after",
+        "max_s2_07",
+        "max_s2_07_after",
+        "max_s2_08",
+        "max_s2_08_after",
+        "max_s2_09",
+        "max_s2_09_after",
+        "max_s2_10",
+        "max_s3_11",
+        "max_s3_11_after",
+        "max_s3_12",
+        "max_s3_12_after",
+        "max_s3_13",
+        "max_s3_13_after",
+        "max_s3_14",
+        "max_s3_14_after",
+        "max_s3_15",
+        "max_s3_15_after",
+        "max_end"
+      ],
+      "maxScenesMissing": [],
+      "consoleErrors": [],
+      "httpErrors": [],
+      "brokenImages": [],
+      "platesNotDecodedAt1376x768": [],
+      "stageCastButtonsOnPlatedScenes": 0,
+      "posePieceEffectImagesOnPlatedScenes": [],
+      "speakerPortraitImages": [
+        "/mummys-party/characters/ghost.png",
+        "/mummys-party/characters/mummy.png",
+        "/mummys-party/characters/vampire.png"
+      ],
+      "servedPlatesChecked": 29,
+      "servedPlateMismatches": [],
+      "distinctPictureBoxes": [
+        [
+          1096.19,
+          611.81
+        ]
+      ]
+    },
+    "desktop": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "steps": 43,
+      "endedBecause": "no stage element",
+      "maxScenesReachedInOrder": [
+        "max_s1_01",
+        "max_s1_01_after",
+        "max_s1_02",
+        "max_s1_02_after",
+        "max_s1_03",
+        "max_s1_03_after",
+        "max_s1_04",
+        "max_s1_04_after",
+        "max_s1_05",
+        "max_s2_06",
+        "max_s2_06_after",
+        "max_s2_07",
+        "max_s2_07_after",
+        "max_s2_08",
+        "max_s2_08_after",
+        "max_s2_09",
+        "max_s2_09_after",
+        "max_s2_10",
+        "max_s3_11",
+        "max_s3_11_after",
+        "max_s3_12",
+        "max_s3_12_after",
+        "max_s3_13",
+        "max_s3_13_after",
+        "max_s3_14",
+        "max_s3_14_after",
+        "max_s3_15",
+        "max_s3_15_after",
+        "max_end"
+      ],
+      "maxScenesMissing": [],
+      "consoleErrors": [],
+      "httpErrors": [],
+      "brokenImages": [],
+      "platesNotDecodedAt1376x768": [],
+      "stageCastButtonsOnPlatedScenes": 0,
+      "posePieceEffectImagesOnPlatedScenes": [],
+      "speakerPortraitImages": [
+        "/mummys-party/characters/ghost.png",
+        "/mummys-party/characters/mummy.png",
+        "/mummys-party/characters/vampire.png"
+      ],
+      "servedPlatesChecked": 29,
+      "servedPlateMismatches": [],
+      "distinctPictureBoxes": [
+        [
+          876.95,
+          489.45
+        ]
+      ]
+    },
+    "phone390": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "steps": 43,
+      "endedBecause": "no stage element",
+      "maxScenesReachedInOrder": [
+        "max_s1_01",
+        "max_s1_01_after",
+        "max_s1_02",
+        "max_s1_02_after",
+        "max_s1_03",
+        "max_s1_03_after",
+        "max_s1_04",
+        "max_s1_04_after",
+        "max_s1_05",
+        "max_s2_06",
+        "max_s2_06_after",
+        "max_s2_07",
+        "max_s2_07_after",
+        "max_s2_08",
+        "max_s2_08_after",
+        "max_s2_09",
+        "max_s2_09_after",
+        "max_s2_10",
+        "max_s3_11",
+        "max_s3_11_after",
+        "max_s3_12",
+        "max_s3_12_after",
+        "max_s3_13",
+        "max_s3_13_after",
+        "max_s3_14",
+        "max_s3_14_after",
+        "max_s3_15",
+        "max_s3_15_after",
+        "max_end"
+      ],
+      "maxScenesMissing": [],
+      "consoleErrors": [],
+      "httpErrors": [],
+      "brokenImages": [],
+      "platesNotDecodedAt1376x768": [],
+      "stageCastButtonsOnPlatedScenes": 0,
+      "posePieceEffectImagesOnPlatedScenes": [],
+      "speakerPortraitImages": [
+        "/mummys-party/characters/ghost.png",
+        "/mummys-party/characters/mummy.png",
+        "/mummys-party/characters/vampire.png"
+      ],
+      "servedPlatesChecked": 29,
+      "servedPlateMismatches": [],
+      "distinctPictureBoxes": [
+        [
+          374,
+          208.73
+        ]
+      ]
+    }
+  },
+  "answerRowsAt390": {
+    "scenesMeasured": [
+      "max_s1_01",
+      "max_s1_02",
+      "max_s1_03",
+      "max_s1_04",
+      "max_s2_07",
+      "max_s2_08",
+      "max_s2_09",
+      "max_s3_12",
+      "max_s3_13",
+      "max_s3_14",
+      "max_s3_15"
+    ],
+    "rowsMeasured": 32,
+    "minHeightPx": 48,
+    "maxHeightPx": 70,
+    "rowsUnder48px": [],
+    "fontSizePx": [
+      17.6
+    ],
+    "perScene": {
+      "max_s1_01": [
+        48,
+        48,
+        48
+      ],
+      "max_s1_02": [
+        48,
+        48,
+        48
+      ],
+      "max_s1_03": [
+        48,
+        48,
+        48
+      ],
+      "max_s1_04": [
+        48,
+        48,
+        48
+      ],
+      "max_s2_07": [
+        48,
+        48,
+        48
+      ],
+      "max_s2_08": [
+        48,
+        48,
+        48
+      ],
+      "max_s2_09": [
+        48,
+        48
+      ],
+      "max_s3_12": [
+        48,
+        70,
+        48
+      ],
+      "max_s3_13": [
+        48,
+        48,
+        48
+      ],
+      "max_s3_14": [
+        48,
+        48,
+        48
+      ],
+      "max_s3_15": [
+        48,
+        48,
+        48
+      ]
+    },
+    "note": "Stage #5759 item 4 asks for ordered list rows of at least 48px at 390. Met: every row 48px or more."
+  },
+  "failedRequests": {
+    "total": 12,
+    "onLayoutsJpg": [],
+    "byTarget": {
+      "opening_video.mp4": 5,
+      "end_video.mp4": 7
+    },
+    "errorKinds": [
+      "net::ERR_ABORTED"
+    ],
+    "note": "All aborted MP4 loads from skip/navigation, the behaviour the 2026-12-04 baseline trace already recorded. None on a layout JPG. Earlier runs counted only HTTP 4xx/5xx; this run adds a requestfailed listener, which is what surfaced them."
+  },
+  "visuallyConfirmedAgainstStageRowText": {
+    "stageSliceRowsConfirmed": [
+      "max_s2_07",
+      "max_s2_08",
+      "max_s2_09",
+      "max_s3_14",
+      "max_s3_14_after",
+      "max_s3_15",
+      "max_s3_15_after"
+    ],
+    "stageSliceRowsNotViewed": [
+      "max_s2_06",
+      "max_s2_06_after",
+      "max_s2_07_after",
+      "max_s2_08_after",
+      "max_s2_09_after",
+      "max_s2_10"
+    ],
+    "otherPlatesViewed": [
+      "max_s3_12_after",
+      "max_end"
+    ],
+    "note": "The six not viewed were already served by #91 and are unchanged here; their bytes are re-proved by hash, not by eye."
+  },
+  "sceneStateDistinctness": "Each scene served its own pinned bytes and no scene id repeated out of authored order. Byte-distinctness between consecutive states is NOT evidence of a distinct visual state: every plate carries a unique burned-in scene label, so consecutive plates always differ in bytes. Distinct states were established by eye on the plates listed in visuallyConfirmedAgainstStageRowText."
+}

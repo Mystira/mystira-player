@@ -1,0 +1,190 @@
+.player { color:var(--mp-text); background:var(--mp-bg); min-height:100vh; padding:clamp(1rem,3vw,2rem); display:grid; align-content:start; gap:1rem; font-size:1.1rem; }
+.player button { min-width:var(--mp-min-target,48px); min-height:var(--mp-min-target,48px); border:2px solid var(--mp-accent); border-radius:1rem; background:var(--mp-surface); color:var(--mp-text); font:inherit; font-weight:700; padding:.5rem 1rem; cursor:pointer; }
+.player button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.player button:disabled { opacity:.55; cursor:default; }
+.header { display:flex; align-items:baseline; flex-wrap:wrap; gap:.5rem 1rem; }
+.header h1 { margin:0; font-size:clamp(1.8rem,4vw,3rem); }
+.kicker { color:var(--mp-accent); font-weight:700; width:100%; margin:0; }
+.progress { margin:0 0 0 auto; color:var(--mp-muted); }
+.stage { width:min(100%,960px); aspect-ratio:16/9; position:relative; overflow:hidden; background:#10091f; border:3px solid var(--mp-accent); border-radius:var(--mp-radius); box-shadow:var(--mp-glow); animation:fade .3s ease-in; }
+.stage video,.media { width:100%; height:100%; object-fit:contain; }
+.stageLayer { position:absolute; z-index:1; object-fit:contain; object-position:center bottom; pointer-events:none; }
+.stageOverlay { z-index:3; object-fit:fill; }
+.mediaFallback { display:grid; place-items:center; height:100%; color:var(--mp-accent); font-size:6rem; }
+.rollPanel { position:absolute; z-index:3; left:50%; bottom:1rem; transform:translateX(-50%); width:min(90%,23rem); max-height:calc(100% - 2rem); overflow-y:auto; overscroll-behavior:contain; padding:.8rem 1rem; border-radius:var(--mp-radius); background:var(--mp-surface); color:var(--mp-text); text-align:center; box-shadow:var(--mp-glow); }
+.rollPanel p { margin:.25rem 0 .6rem; }
+.rollPanel strong { font-size:1.4em; }
+.rollResolved { animation:rollReveal .35s ease-out; }
+@keyframes rollReveal { from { opacity:.4; scale:.94; } to { opacity:1; scale:1; } }
+.character { position:absolute; z-index:2; bottom:1%; width:27%; height:65%; padding:0!important; border:0!important; background:transparent!important; }
+.character img { width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+/* A character with no reaction is a disabled button, but its art is part of the scene, not a control: never dim it. */
+.player .character:disabled { opacity:1; }
+.left { left:2%; } .center { left:36.5%; } .right { right:2%; }
+.slotGuide .left { left:8.5%; } .slotGuide .right { right:8.5%; }
+.reaction { animation:bounce .4s ease-out; }
+.overlayRegion { position:absolute; z-index:4; inset:8px; pointer-events:none; }
+.overlay { position:absolute; box-sizing:border-box; width:max-content; max-width:100%; max-height:100%; overflow:auto; pointer-events:auto; background:var(--mp-overlay); color:var(--mp-text); border:1px solid var(--mp-accent); border-radius:.8rem; padding:.45rem .7rem; line-height:1.35; box-shadow:0 2px 12px #0008; }
+.overlay:focus-visible { outline:3px solid #fff; outline-offset:-3px; }
+/* The stage and the answer-feedback region share this box, so one region can sit on the picture or directly under it. */
+.stageWrap { position:relative; width:min(100%,960px); }
+.stageWrap > .stage { width:100%; }
+.immersive .stageWrap { width:100%; }
+.feedback.feedbackBelow { margin-top:.6rem; }
+.skip { position:absolute; top:.5rem; right:.5rem; }
+.task,.dialogue,.notes { background:var(--mp-surface); border-radius:1rem; padding:1rem 1.25rem; margin:0; max-width:960px; }
+.task { border-left:5px solid var(--mp-accent); }
+.taskMain { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.taskMain > div { min-width:0; }
+.taskLead { display:block; color:var(--mp-accent); font-size:.75em; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.taskText { margin:.2rem 0 0; font-size:1.15em; font-weight:700; line-height:1.35; }
+.idleHint { margin:.7rem 0 0; padding:.6rem .8rem; border-radius:.65rem; border:1px solid color-mix(in srgb,var(--mp-accent) 45%,transparent); background:color-mix(in srgb,var(--mp-accent) 12%,var(--mp-surface)); font-weight:500; line-height:1.4; }
+.taskLanguage { margin-top:.8rem; padding-top:.7rem; border-top:1px solid color-mix(in srgb,var(--mp-accent) 30%,transparent); }
+.taskLanguage label,.languageBar label { display:inline-flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
+.taskLanguage select { min-height:var(--mp-min-target,48px); border:2px solid var(--mp-accent); border-radius:.75rem; background:var(--mp-surface); color:var(--mp-text); font:inherit; padding:0 .65rem; }
+.taskLanguage p { display:grid; gap:.15rem; margin:.6rem 0 0; font-weight:500; }
+.taskLanguage small { color:var(--mp-muted); font-size:.75em; }
+.dialogue p { margin:.5rem 0; line-height:1.5; }
+.readingWord { color:var(--mp-read-text,var(--mp-bg)); background:var(--mp-read-bg,var(--mp-accent)); border-radius:.25em; padding:0 .12em; margin:0 -.12em; text-decoration:underline; text-decoration-thickness:.18em; text-underline-offset:.15em; transition:background-color .15s ease,color .15s ease; }
+.announcer { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+@media (forced-colors:active) { .readingWord { forced-color-adjust:none; color:HighlightText; background:Highlight; } }
+@media (prefers-reduced-motion:reduce) { .readingWord { transition:none; animation:none; } }
+.speaker,.lineControls { display:flex; align-items:center; gap:.6rem; }
+.speaker img { width:2.25rem; height:2.25rem; border-radius:50%; object-fit:cover; }
+.lineControls { justify-content:space-between; }
+.actions { display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; width:min(100%,960px); }
+.actions .next { margin-left:auto; }
+.audioTools { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; max-width:960px; }
+.audioTools button { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-color:color-mix(in srgb,var(--mp-accent) 48%,transparent); font-size:.9em; font-weight:600; }
+.audioTools button span[aria-hidden] { font-size:1.2em; line-height:1; }
+.languageBar { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; color:var(--mp-muted); }
+.languageBar select { min-height:var(--mp-min-target,48px); border:2px solid var(--mp-accent); border-radius:1rem; background:var(--mp-surface); color:var(--mp-text); font:inherit; padding:0 .75rem; }
+.actions .next { background:#e8954a; color:#21112f; border-color:#e8954a; }
+.actions .next::after { content:''; display:inline-block; width:.42rem; height:.42rem; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); margin-left:.55rem; }
+.actions .next:not(:disabled) { animation:nextReady .35s ease-out; }
+@keyframes nextReady { from { transform:translateY(5px); box-shadow:0 0 0 0 #e8954a99; } to { transform:translateY(0); box-shadow:0 0 0 5px #e8954a00; } }
+.notes h2 { margin-top:0; } .notes p { margin:.4rem 0; }
+.choices { display:flex; flex-wrap:wrap; gap:.75rem; max-width:960px; }
+.sequence { max-width:960px; display:grid; gap:.75rem; background:var(--mp-surface); padding:1rem; border-radius:1rem; }
+.sequenceColumns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.sequence h2 { margin:.2rem 0; font-size:1.1em; }
+.sequence ol,.sequence ul { margin:.5rem 0; padding-left:1.5rem; }
+.sequence li { margin:.5rem 0; min-height:var(--mp-min-target,48px); }
+.sequence li button { text-align:left; width:100%; display:flex; align-items:center; gap:.5rem; }
+.sequence li img { width:2.75rem; height:2.75rem; object-fit:contain; }
+.sequenceStatus { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+@media (max-width:540px) { .sequenceColumns { grid-template-columns:1fr; } }
+.inspect { width:min(100%,960px); background:var(--mp-surface); border:2px solid var(--mp-accent); border-radius:var(--mp-radius); padding:1rem; display:grid; gap:.8rem; }
+.inspectHeader { border-bottom:2px solid var(--mp-accent); padding-bottom:.5rem; }
+.inspectHeader span { text-transform:uppercase; color:var(--mp-muted); font-size:.85em; letter-spacing:.1em; }
+.inspectHeader h2 { margin:.2rem 0; }
+.inspectmessage { max-width:720px; }
+.inspectsign { max-width:680px; text-align:center; }
+.inspectpage { box-shadow:0 3px 16px #0005; }
+.inspectParts { display:grid; gap:.5rem; }
+.inspect .inspectPart { width:100%; display:flex; align-items:center; gap:.7rem; text-align:left; font-weight:400; border-color:color-mix(in srgb,var(--mp-accent) 55%,transparent); }
+.inspect .inspectPart[aria-pressed="true"] { background:color-mix(in srgb,var(--mp-accent) 23%,var(--mp-surface)); border-width:3px; }
+.inspectMark { min-width:1.5em; font-size:1.2em; font-weight:700; }
+.inspectPartContent { display:flex; align-items:center; gap:.6rem; overflow-wrap:anywhere; }
+.inspectPartContent img { width:3.5rem; max-height:3.5rem; object-fit:contain; }
+.inspect .inspectRolesender,.inspect .inspectRolefooter { font-size:.9em; color:var(--mp-muted); }
+.inspect .inspectRoleheading { font-size:1.3em; font-weight:700; }
+.inspect .inspectRolelink { text-decoration:underline; text-underline-offset:.15em; }
+.inspect .inspectRolebutton { background:color-mix(in srgb,var(--mp-accent) 16%,var(--mp-surface)); font-weight:700; }
+.inspect .inspectRoleprice { font-weight:700; }
+.inspectStatus { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+/* Tap targets are placed in the box where the picture is painted (pictureBox.ts), not the stage box, so a letterboxed plate keeps its targets on the picture. The layer passes taps through except on the targets. */
+.tapLayer { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.tapLayer > .hotspot { pointer-events:auto; }
+.hotspot { position:absolute; z-index:2; display:grid; place-items:center; overflow:visible; border-color:transparent!important; background:transparent!important; color:transparent!important; padding:.2rem!important; font-size:clamp(.7rem,1.5vw,1rem)!important; }
+.hotspot span { position:absolute; clip:rect(0 0 0 0); clip-path:inset(50%); width:1px; height:1px; overflow:hidden; white-space:nowrap; }
+.hotspot:hover,.hotspot:focus-visible,.hotspot.revealed { border-color:var(--mp-accent)!important; background:color-mix(in srgb,var(--mp-surface) 75%,transparent)!important; color:var(--mp-text)!important; }
+/* The demo JPG already paints text inside the target. Keep its words legible under the hover/focus outline. */
+.hotspot.demoPlateHotspot:hover,.hotspot.demoPlateHotspot:focus-visible,.hotspot.demoPlateHotspot.revealed { background:color-mix(in srgb,var(--mp-surface) 12%,transparent)!important; }
+.hotspot:hover span,.hotspot:focus-visible span,.hotspot.revealed span { position:absolute; left:50%; bottom:calc(100% + .45rem); transform:translateX(-50%); clip:auto; clip-path:none; width:max-content; max-width:min(12rem,70vw); height:auto; overflow:visible; white-space:normal; text-align:center; line-height:1.25; padding:.45rem .65rem; border:1px solid var(--mp-accent); border-radius:.55rem; background:var(--mp-surface); color:var(--mp-text); box-shadow:0 4px 14px #000a; pointer-events:none; }
+.hotspotTop:hover span,.hotspotTop:focus-visible span,.hotspotTop.revealed span { top:calc(100% + .45rem); bottom:auto; }
+/* The right answer's reveal uses the feedback plate on the picture, or the feedback box below it. */
+.revealImage { display:block; max-width:100%; max-height:8rem; object-fit:contain; }
+.revealText { margin:0; }
+.player button[aria-pressed="true"] { outline:3px solid var(--mp-accent); outline-offset:2px; }
+.banner,.feedback { max-width:960px; margin:0; padding:.8rem 1rem; background:var(--mp-surface); border-left:5px solid var(--mp-accent); border-radius:.7rem; }
+.resultKey { display:flex; align-items:center; gap:.7rem; }
+.resultKey img { width:3rem; height:3rem; object-fit:contain; }
+.revealed { animation:pulse 1.2s ease-in-out infinite; }
+.wrongMotion { animation:gentleShake .3s ease-in-out; }
+.error { color:#fff; background:#8c2540; padding:.7rem; border-radius:.7rem; }
+.young { font-size:1.35rem; }
+.sceneFrame { display:contents; }
+@keyframes fade { from { opacity:.4; } to { opacity:1; } }
+@keyframes bounce { 50% { transform:translateY(-8px); } }
+@keyframes pulse { 50% { box-shadow:0 0 0 6px var(--mp-accent); } }
+@keyframes gentleShake { 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
+@media (prefers-reduced-motion:reduce) { .stage,.reaction,.revealed,.wrongMotion,.rollResolved { animation:none; } }
+
+/* Story presentation keeps the artwork at its authored 1376:768 ratio. */
+.immersive { grid-template-columns:minmax(0,1fr); justify-items:center; gap:.75rem; padding:clamp(.6rem,1.5vw,1.25rem); }
+.immersive .header { box-sizing:border-box; display:grid; grid-template-columns:auto minmax(0,1fr) auto; width:min(100%,1376px,121.8vh); align-items:center; gap:.35rem 1rem; padding:.65rem 1rem; border:1px solid color-mix(in srgb,var(--mp-accent) 28%,transparent); border-radius:.8rem; background:color-mix(in srgb,var(--mp-surface) 82%,#10091f); }
+.immersive .header h1 { min-width:0; max-width:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(1.1rem,2vw,1.55rem); }
+.immersive .kicker { width:auto; font-size:.78rem; letter-spacing:.06em; }
+.immersive .progress { font-size:.88rem; }
+.immersive .sceneFrame { display:block; width:min(100%,1376px,121.8vh); min-width:0; }
+.immersive .stage { box-sizing:border-box; width:100%; aspect-ratio:1376/768; border:0; border-radius:.8rem; box-shadow:0 0 0 1px color-mix(in srgb,var(--mp-accent) 35%,transparent),0 12px 36px #0008; }
+/* Never crop the picture (Yolandi, 2 December): a picture or video of another shape is letterboxed in the 1376:768 stage. */
+.immersive .stage video,.immersive .media { object-fit:contain; }
+.immersive .dialogue { box-sizing:border-box; position:relative; z-index:5; display:grid; grid-template-columns:7.5rem minmax(0,1fr); align-items:center; column-gap:1.25rem; width:96%; max-width:none; margin:.75rem auto 0; padding:.8rem 1.25rem; border:1px solid color-mix(in srgb,var(--mp-accent) 22%,transparent); background:color-mix(in srgb,var(--mp-surface) 94%,#10091f); box-shadow:0 10px 32px #0007; }
+.immersive .dialogue p { margin:.25rem 0; line-height:1.5; }
+.immersive .speaker { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem; align-self:stretch; padding-right:1rem; border-right:1px solid color-mix(in srgb,var(--mp-accent) 30%,transparent); text-align:center; font-size:.9rem; }
+.immersive .speaker img { width:3.6rem; height:3.6rem; border:2px solid var(--mp-accent); background:#fff; }
+.immersive .speaker strong { overflow-wrap:anywhere; }
+.immersive .lineControls { grid-column:2; justify-content:flex-end; }
+.immersive .task,.immersive .choices,.immersive .sequence,.immersive .inspect,.immersive .banner,.immersive .feedback,.immersive .actions,.immersive .audioTools,.immersive .notes { box-sizing:border-box; width:96%; max-width:none; margin-left:auto; margin-right:auto; }
+.immersive .task { position:relative; z-index:5; margin-top:.75rem; margin-bottom:0; padding:.8rem 1.25rem; border-radius:1rem; background:color-mix(in srgb,var(--mp-surface) 94%,transparent); box-shadow:0 6px 24px #0008; }
+.immersive .taskReplay { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; flex:none; min-width:var(--mp-min-target,48px); min-height:var(--mp-min-target,48px); padding:.4rem .7rem; font-size:.9rem; }
+.immersive .sceneFrame > .choices { position:relative; z-index:5; width:min(90%,880px); justify-content:center; margin-top:.75rem; margin-bottom:.75rem; }
+.immersive .banner { position:relative; z-index:5; width:96%; margin-top:.7rem; padding:.55rem .85rem; font-size:.9rem; }
+.immersive .choices button { flex:1 1 16rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; border-color:color-mix(in srgb,var(--mp-accent) 42%,transparent); background:color-mix(in srgb,var(--mp-surface) 95%,#5642a6); box-shadow:0 5px 16px #0005; transition:transform .16s ease,background-color .16s ease,border-color .16s ease,box-shadow .16s ease; }
+.immersive .choices button::after { content:'→'; flex:none; font-size:1.5em; line-height:1; color:var(--mp-accent); transition:transform .16s ease; }
+.immersive .choices button:hover:not(:disabled),.immersive .choices button:focus-visible { transform:translateY(-3px); border-color:var(--mp-accent); background:color-mix(in srgb,var(--mp-surface) 78%,var(--mp-accent)); box-shadow:0 9px 24px #0008; }
+.immersive .choices button:hover:not(:disabled)::after,.immersive .choices button:focus-visible::after { transform:translateX(4px); }
+.immersive .choices button[aria-pressed="true"] { border-color:var(--mp-accent); background:color-mix(in srgb,var(--mp-surface) 65%,var(--mp-accent)); box-shadow:inset 0 0 0 1px var(--mp-accent),0 8px 24px #0008; }
+.immersive .actions { justify-content:space-between; }
+.immersive .languageBar { grid-column:2; width:auto; margin:.35rem 0 0; }
+.immersive .audioTools { justify-content:flex-start; }
+@media (max-width:700px) {
+  .immersive { padding:.5rem; gap:.55rem; }
+  .immersive .header { grid-template-columns:minmax(0,1fr) auto; padding:.55rem .7rem; }
+  .immersive .header h1 { overflow:visible; white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
+  .immersive .progress { align-self:start; }
+  .immersive .kicker { grid-column:1 / -1; width:100%; }
+  .immersive .stage { border-radius:.5rem; }
+  .immersive .task { margin-top:.55rem; }
+  .immersive .dialogue { grid-template-columns:1fr; width:100%; margin-top:.55rem; padding:.75rem 1rem; }
+  .immersive .speaker { flex-direction:row; justify-content:flex-start; gap:.6rem; padding:0 0 .5rem; border-right:0; border-bottom:1px solid color-mix(in srgb,var(--mp-accent) 30%,transparent); text-align:left; }
+  .immersive .speaker img { width:2.5rem; height:2.5rem; }
+  .immersive .lineControls { grid-column:1; }
+  .immersive .task,.immersive .choices,.immersive .sequence,.immersive .inspect,.immersive .banner,.immersive .feedback,.immersive .actions,.immersive .audioTools,.immersive .notes { width:100%; }
+  .immersive .languageBar { grid-column:1; }
+  .immersive .taskMain { align-items:flex-start; }
+  .immersive .taskReplay span:last-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+@media (max-height:600px) and (min-width:701px) {
+  .immersive .task { margin-top:.55rem; }
+}
+@media (max-height:450px) and (min-width:701px) {
+  .immersive { gap:.35rem; padding:.35rem; }
+  .immersive .sceneFrame { display:flex; flex-direction:column; align-items:center; }
+  .immersive .stageWrap { width:min(100%,78vh); margin-inline:auto; }
+  .immersive .task { margin-top:.35rem; padding:.4rem .75rem; }
+  .immersive .sceneFrame > .choices { margin-top:.35rem; margin-bottom:.35rem; }
+  .immersive .feedback { margin-top:.3rem; margin-bottom:.3rem; }
+  .immersive .sceneFrame > .dialogue,.immersive .sceneFrame > .audioTools { order:1; }
+}
+@media (prefers-reduced-motion:reduce) { .immersive .choices button,.immersive .choices button::after { transition:none; } .immersive .choices button:hover:not(:disabled),.immersive .choices button:focus-visible { transform:none; } }
+@media (prefers-reduced-motion:reduce) { .actions .next:not(:disabled) { animation:none; } }
+.dialogue .seekWord { min-width:0; min-height:0; border:0; border-radius:.25em; padding:0 .12em; margin:0 -.12em; font:inherit; font-weight:inherit; cursor:pointer; }
+.dialogue .seekWord:not(.readingWord) { color:inherit; background:transparent; }
+.dialogue .seekWord.readingWord { color:var(--mp-read-text,var(--mp-bg)); background:var(--mp-read-bg,var(--mp-accent)); }
+@media (forced-colors:active) { .dialogue .seekWord.readingWord { forced-color-adjust:none; color:HighlightText; background:Highlight; } }
+@media (prefers-reduced-motion:reduce) { .dialogue .seekWord.readingWord { transition:none; animation:none; } }
+.dialogue .seekWord:hover:not(.readingWord) { text-decoration:underline dotted; text-underline-offset:.15em; }
+.dialogue .seekWord:focus-visible { outline-offset:2px; }

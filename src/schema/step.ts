@@ -1,0 +1,69 @@
+import { z } from 'zod';
+import { NodeSchema, type Node } from './node';
+import { MediaUrlSchema } from './media-url';
+import type { Step } from '../engine/types';
+
+/**
+ * Presentation capabilities this Player renders, named `<name>@<major>` (staged scenes spec, requirement 3). The first
+ * five are what the Player has always rendered; the next two are the Host feedback contract (requirement 13); `stage.shots@1`
+ * (staged shots, `media.shots`) is reported since its gates passed: shared media URLs (#86) and browser and axe checks (#88).
+ */
+// Frozen at runtime as well as typed readonly: it is the single source of what this Player supports, and no caller can widen it.
+export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1'] as const);
+export type Capability = `${string}@${number}`;
+
+const CapabilitySchema = z.string().regex(/^[a-z][a-z0-9.-]*@[1-9][0-9]*$/, 'Capabilities are named <name>@<major>');
+const SessionPlayerSchema = z.object({ playerId: z.string(), type: z.enum(['Profile', 'Guest']), profileId: z.string().optional(), displayName: z.string(), avatarUrl: MediaUrlSchema.optional() });
+const StepSchema = z.object({
+  sessionId: z.string().min(1),
+  version: z.string().min(1),
+  ageGroupId: z.enum(['1-2', '3-5', '6-9', '10-12', '13-18', '19+']),
+  players: z.array(SessionPlayerSchema),
+  activePlayerId: z.string().optional(),
+  node: z.unknown(),
+  canGoBack: z.boolean().optional(),
+  progress: z.object({ done: z.number().int().min(0), total: z.number().int().min(0) }).optional(),
+  prefetch: z.array(MediaUrlSchema).optional(),
+  presentation: z.object({ requires: z.array(CapabilitySchema) }).strict().optional(),
+});
+
+/** Fields that exist only under a capability. A Step that sends one must also list it in `presentation.requires`. */
+function impliedCapabilities(node: Record<string, unknown>): Capability[] {
+  const needs: Capability[] = [];
+  const has = (value: unknown, key: string) => typeof value === 'object' && value !== null && key in value;
+  if ('feedback' in node && node.feedback !== undefined) needs.push('feedback.lines@1');
+  const media = node.media;
+  if (typeof media === 'object' && media !== null && 'shots' in media && (media as Record<string, unknown>).shots !== undefined) needs.push('stage.shots@1');
+  if (has(node.task, 'speakerId') || has(node.question, 'speakerId')) needs.push('speakers.bound@1');
+  return needs;
+}
+
+export type StepCheck =
+  | { ok: true; step: Step }
+  | { ok: false; reason: 'unsupported'; sceneId: string | undefined; missing: string[]; message: string }
+  | { ok: false; reason: 'invalid'; sceneId: string | undefined; message: string };
+
+/**
+ * Checks a Step from any Engine before the Player renders it (staged scenes spec, requirements 1.4, 1.5, 3.2 and 13.12).
+ * An unknown or unsupported required capability is `unsupported`. A capability field the Step did not declare is
+ * `invalid`: the Player rejects it rather than letting the schema drop it, so a Host never loses meaning silently.
+ */
+export function checkStep(raw: unknown, supported: readonly string[] = PLAYER_CAPABILITIES): StepCheck {
+  const sceneId = typeof raw === 'object' && raw !== null && typeof (raw as { node?: { id?: unknown } }).node?.id === 'string' ? (raw as { node: { id: string } }).node.id : undefined;
+  const shell = StepSchema.safeParse(raw);
+  if (!shell.success) return { ok: false, reason: 'invalid', sceneId, message: issues(shell.error) };
+  const requires = shell.data.presentation?.requires ?? [];
+  const missing = requires.filter((name) => !supported.includes(name));
+  if (missing.length) return { ok: false, reason: 'unsupported', sceneId, missing, message: `Unsupported capability: ${missing.join(', ')}` };
+  const rawNode = typeof shell.data.node === 'object' && shell.data.node !== null ? shell.data.node as Record<string, unknown> : {};
+  const undeclared = impliedCapabilities(rawNode).filter((name) => !requires.includes(name));
+  if (undeclared.length) return { ok: false, reason: 'invalid', sceneId, message: `Step uses ${undeclared.join(', ')} without listing it in presentation.requires` };
+  const node = NodeSchema.safeParse(shell.data.node);
+  if (!node.success) return { ok: false, reason: 'invalid', sceneId, message: issues(node.error) };
+  const { presentation, ...rest } = shell.data;
+  return { ok: true, step: { ...rest, node: node.data as Node, ...(presentation ? { presentation } : {}) } as Step };
+}
+
+function issues(error: z.ZodError): string {
+  return error.issues.slice(0, 3).map((issue) => `${issue.path.join('.') || 'step'}: ${issue.message}`).join('; ');
+}

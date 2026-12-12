@@ -1,0 +1,352 @@
+{
+  "spot_table": {
+    "en": "Find the hazard on the table. Tap it.",
+    "translations": {
+      "af": "Soek die brandgevaar op die tafel. Tik daarop.",
+      "de": "Finde die Brandgefahr auf dem Tisch. Tippe darauf.",
+      "es-MX": "Encuentra el peligro de incendio en la mesa. Tócalo.",
+      "fr": "Trouve le risque d'incendie sur la table. Touche-le.",
+      "zu": "Thola ingozi etafuleni. Yithinte."
+    }
+  },
+  "spot_corner": {
+    "en": "Find the hazard in this corner. Tap it.",
+    "translations": {
+      "af": "Soek die brandgevaar in hierdie hoek. Tik daarop.",
+      "de": "Finde die Brandgefahr in dieser Ecke. Tippe darauf.",
+      "es-MX": "Encuentra el peligro de incendio en este rincón. Tócalo.",
+      "fr": "Trouve le risque d'incendie dans ce coin. Touche-le.",
+      "zu": "Thola ingozi yomlilo kuleli khoneni. Yithinte."
+    }
+  },
+  "spot_backdoor": {
+    "en": "Find the hazard by the back door. Tap it.",
+    "translations": {
+      "af": "Soek die brandgevaar by die agterdeur. Tik daarop.",
+      "de": "Finde die Brandgefahr an der Hintertür. Tippe darauf.",
+      "es-MX": "Encuentra el peligro de incendio junto a la puerta trasera. Tócalo.",
+      "fr": "Trouve le risque d'incendie près de la porte arrière. Touche-le.",
+      "zu": "Thola ingozi yomlilo ngasemnyango ongemuva. Yithinte."
+    }
+  },
+  "spot_lights": {
+    "en": "Find the hazard by the lights. Tap it.",
+    "translations": {
+      "af": "Soek die brandgevaar by die ligte. Tik daarop.",
+      "de": "Finde die Brandgefahr bei den Lichtern. Tippe darauf.",
+      "es-MX": "Encuentra el peligro de incendio junto a las luces. Tócalo.",
+      "fr": "Trouve le risque d'incendie près des lumières. Touche-le.",
+      "zu": "Thola ingozi yomlilo ngasemalambini. Yithinte."
+    }
+  },
+  "zoe_s2_03": {
+    "en": "Find the other way out. Tap it.",
+    "translations": {
+      "af": "Soek die ander uitweg. Tik daarop.",
+      "de": "Finde den anderen Ausgang. Tippe darauf.",
+      "es-MX": "Encuentra la otra salida. Tócala.",
+      "fr": "Trouve l'autre sortie. Touche-la.",
+      "zu": "Thola enye indlela yokuphuma. Yithinte."
+    }
+  },
+  "zoe_s2_04": {
+    "en": "Pick the meeting place. Tap it.",
+    "translations": {
+      "af": "Kies die ontmoetingsplek. Tik daarop.",
+      "de": "Wähle den Treffpunkt. Tippe darauf.",
+      "es-MX": "Elige el lugar de reunión. Tócalo.",
+      "fr": "Choisis le point de rassemblement. Touche-le.",
+      "zu": "Khetha indawo yokuhlangana. Yithinte."
+    }
+  },
+  "zoe_s2_05": {
+    "en": "Tap who to call.",
+    "translations": {
+      "af": "Tik op wie jy moet bel.",
+      "de": "Tippe auf die Person, die du anrufen solltest.",
+      "es-MX": "Toca a quién llamar.",
+      "fr": "Touche la personne à appeler.",
+      "zu": "Thinta umuntu okufanele umshayele."
+    }
+  },
+  "zoe_s3_07": {
+    "en": "What do you do first?",
+    "translations": {
+      "af": "Wat doen jy eerste?",
+      "de": "Was machst du zuerst?",
+      "es-MX": "¿Qué haces primero?",
+      "fr": "Qu'est-ce que tu fais d'abord ?",
+      "zu": "Yini oyenzayo kuqala?"
+    }
+  },
+  "zoe_s3_08": {
+    "en": "How do you move?",
+    "translations": {
+      "af": "Hoe beweeg jy?",
+      "de": "Wie bewegst du dich?",
+      "es-MX": "¿Cómo te mueves?",
+      "fr": "Comment te déplaces-tu ?",
+      "zu": "Uhamba kanjani?"
+    }
+  },
+  "zoe_s3_09": {
+    "en": "Which way out?",
+    "translations": {
+      "af": "Watter pad neem jy om uit te kom?",
+      "de": "Welchen Ausgang nimmst du?",
+      "es-MX": "¿Por dónde sales?",
+      "fr": "Par où sortir ?",
+      "zu": "Uphuma ngayiphi indlela?"
+    }
+  },
+  "zoe_s3_10": {
+    "en": "What do you tell him?",
+    "translations": {
+      "af": "Wat sê jy vir hom?",
+      "de": "Was sagst du ihm?",
+      "es-MX": "¿Qué le dices?",
+      "fr": "Qu'est-ce que tu lui dis ?",
+      "zu": "Umtshelani?"
+    }
+  },
+  "zoe_s3_11": {
+    "en": "Here in Europe, which emergency number? Tap one.",
+    "translations": {
+      "af": "Hier in Europa, watter noodnommer bel ons? Tik op een.",
+      "de": "Hier in Europa: Welche Notrufnummer wählen wir? Tippe auf eine.",
+      "es-MX": "Aquí en Europa, ¿cuál es el número de emergencias? Toca uno.",
+      "fr": "Ici, en Europe, quel est le numéro d'urgence ? Touche une réponse.",
+      "zu": "Lapha eYurophu, iyiphi inombolo yezimo eziphuthumayo? Thinta eyodwa."
+    }
+  },
+  "zoe_s3_12": {
+    "en": "What do you tell them?",
+    "translations": {
+      "af": "Wat sê jy vir hulle?",
+      "de": "Was sagst du ihnen?",
+      "es-MX": "¿Qué les dices?",
+      "fr": "Que leur dis-tu ?",
+      "zu": "Ubatshelani?"
+    }
+  },
+  "max_s1_01": {
+    "en": "What should he do? Tap one.",
+    "translations": {
+      "af": "Wat moet hy doen? Tik op een.",
+      "de": "Was sollte er tun? Tippe auf eine Antwort.",
+      "es-MX": "¿Qué debe hacer él? Toca una opción.",
+      "fr": "Que doit-il faire ? Touche une réponse.",
+      "zu": "Kufanele enzeni? Thinta impendulo eyodwa."
+    }
+  },
+  "max_s1_02": {
+    "en": "What should he do? Tap one.",
+    "translations": {
+      "af": "Wat moet hy doen? Tik op een.",
+      "de": "Was sollte er tun? Tippe auf eine Antwort.",
+      "es-MX": "¿Qué debe hacer él? Toca una opción.",
+      "fr": "Que doit-il faire ? Touche une réponse.",
+      "zu": "Kufanele enzeni? Thinta impendulo eyodwa."
+    }
+  },
+  "max_s1_03": {
+    "en": "What should he do? Tap one.",
+    "translations": {
+      "af": "Wat moet hy doen? Tik op een.",
+      "de": "Was sollte er tun? Tippe auf eine Antwort.",
+      "es-MX": "¿Qué debe hacer él? Toca una opción.",
+      "fr": "Que doit-il faire ? Touche une réponse.",
+      "zu": "Kufanele enzeni? Thinta impendulo eyodwa."
+    }
+  },
+  "max_s1_04": {
+    "en": "What should he do? Tap one.",
+    "translations": {
+      "af": "Wat moet hy doen? Tik op een.",
+      "de": "Was sollte er tun? Tippe auf eine Antwort.",
+      "es-MX": "¿Qué debe hacer él? Toca una opción.",
+      "fr": "Que doit-il faire ? Touche une réponse.",
+      "zu": "Kufanele enzeni? Thinta impendulo eyodwa."
+    }
+  },
+  "max_s2_06": {
+    "en": "Three lines are wrong. Find all three. Tap them. Then tap “Done”.",
+    "translations": {
+      "af": "Drie reëls is verkeerd. Soek al drie. Tik daarop. Tik dan op ‘Klaar’.",
+      "de": "Drei Zeilen sind falsch. Finde alle drei. Tippe sie an. Tippe dann auf „Fertig“.",
+      "es-MX": "Tres renglones están mal. Encuentra los tres. Tócalos. Después toca «Listo».",
+      "fr": "Trois lignes sont fausses. Trouve les trois. Touche-les, puis touche « Terminé ».",
+      "zu": "Imigqa emithathu ayilungile. Thola yomithathu. Yithinte. Bese uthinta u-‘Qedile’."
+    }
+  },
+  "max_s2_07": {
+    "en": "Tell him. Tap one.",
+    "translations": {
+      "af": "Sê vir hom. Tik op een.",
+      "de": "Sag es ihm. Tippe auf eine Antwort.",
+      "es-MX": "Díselo. Toca una opción.",
+      "fr": "Dis-le-lui. Touche une réponse.",
+      "zu": "Mtshele. Thinta impendulo eyodwa."
+    }
+  },
+  "max_s2_08": {
+    "en": "Tell him. Tap one.",
+    "translations": {
+      "af": "Sê vir hom. Tik op een.",
+      "de": "Sag es ihm. Tippe auf eine Antwort.",
+      "es-MX": "Díselo. Toca una opción.",
+      "fr": "Dis-le-lui. Touche une réponse.",
+      "zu": "Mtshele. Thinta impendulo eyodwa."
+    }
+  },
+  "max_s2_09": {
+    "en": "Tell him. Tap one.",
+    "translations": {
+      "af": "Sê vir hom. Tik op een.",
+      "de": "Sag es ihm. Tippe auf eine Antwort.",
+      "es-MX": "Díselo. Toca una opción.",
+      "fr": "Dis-le-lui. Touche une réponse.",
+      "zu": "Mtshele. Thinta impendulo eyodwa."
+    }
+  },
+  "max_s3_11": {
+    "en": "Put the steps in order. Then tap “Done”.",
+    "translations": {
+      "af": "Rangskik die stappe in die regte volgorde. Tik dan op ‘Klaar’.",
+      "de": "Bringe die Schritte in die richtige Reihenfolge. Tippe dann auf „Fertig“.",
+      "es-MX": "Ordena los pasos. Después toca «Listo».",
+      "fr": "Mets les étapes dans l'ordre, puis touche « Terminé ».",
+      "zu": "Hlela izinyathelo ngokulandelana. Bese uthinta u-‘Qedile’."
+    }
+  },
+  "max_s3_12": {
+    "en": "Which way out? Tap one.",
+    "translations": {
+      "af": "Watter pad neem jy om uit te kom? Tik op een.",
+      "de": "Welchen Ausgang nimmst du? Tippe auf eine Antwort.",
+      "es-MX": "¿Por dónde sales? Toca una opción.",
+      "fr": "Par où sortir ? Touche une réponse.",
+      "zu": "Uphuma ngayiphi indlela? Thinta impendulo eyodwa."
+    }
+  },
+  "max_s3_13": {
+    "en": "What do you tell him?",
+    "translations": {
+      "af": "Wat sê jy vir hom?",
+      "de": "Was sagst du ihm?",
+      "es-MX": "¿Qué le dices?",
+      "fr": "Qu'est-ce que tu lui dis ?",
+      "zu": "Umtshelani?"
+    }
+  },
+  "max_s3_14": {
+    "en": "Here in Europe, which emergency number? Tap one.",
+    "translations": {
+      "af": "Hier in Europa, watter noodnommer bel ons? Tik op een.",
+      "de": "Hier in Europa: Welche Notrufnummer wählen wir? Tippe auf eine.",
+      "es-MX": "Aquí en Europa, ¿cuál es el número de emergencias? Toca uno.",
+      "fr": "Ici, en Europe, quel est le numéro d'urgence ? Touche une réponse.",
+      "zu": "Lapha eYurophu, iyiphi inombolo yezimo eziphuthumayo? Thinta eyodwa."
+    }
+  },
+  "max_s3_15": {
+    "en": "Tell the mummy what to say.",
+    "translations": {
+      "af": "Sê vir die mummie wat hy moet sê.",
+      "de": "Sag der Mumie, was sie sagen soll.",
+      "es-MX": "Dile a la momia qué debe decir.",
+      "fr": "Dis à la momie quoi dire.",
+      "zu": "Tshela uMummy ukuthi athini."
+    }
+  },
+  "q1_where": {
+    "en": "Tap where to look.",
+    "translations": {
+      "af": "Tik op die plek waar jy moet kyk.",
+      "de": "Tippe auf die Stelle, an der du nachsehen kannst.",
+      "es-MX": "Toca dónde buscar.",
+      "fr": "Touche l'endroit où chercher.",
+      "zu": "Thinta lapho ongabheka khona."
+    }
+  },
+  "q1_find": {
+    "en": "Which rule fits the witch’s table? Tap it.",
+    "translations": {
+      "af": "Watter reël pas by die heks se tafel? Tik daarop.",
+      "de": "Welche Regel passt zum Tisch der Hexe? Tippe darauf.",
+      "es-MX": "¿Qué regla corresponde a la mesa de la bruja? Tócala.",
+      "fr": "Quelle règle correspond à la table de la sorcière ? Touche-la.",
+      "zu": "Yimuphi umthetho ofanele itafula lomthakathi? Wuthinte."
+    }
+  },
+  "q1_verify": {
+    "en": "Tap it.",
+    "translations": {
+      "af": "Tik daarop.",
+      "de": "Tippe darauf.",
+      "es-MX": "Tócalo.",
+      "fr": "Touche-le.",
+      "zu": "Yithinte."
+    }
+  },
+  "q2_where": {
+    "en": "Tap who to ask.",
+    "translations": {
+      "af": "Tik op wie jy moet vra.",
+      "de": "Tippe auf die Person, die du fragen solltest.",
+      "es-MX": "Toca a quién preguntar.",
+      "fr": "Touche la personne à qui demander.",
+      "zu": "Thinta umuntu okufanele umbuze."
+    }
+  },
+  "q2_find": {
+    "en": "What do you ask her?",
+    "translations": {
+      "af": "Wat vra jy vir haar?",
+      "de": "Was fragst du sie?",
+      "es-MX": "¿Qué le preguntas?",
+      "fr": "Que lui demandes-tu ?",
+      "zu": "Umbuzani?"
+    }
+  },
+  "q2_verify": {
+    "en": "Tap the one that fits.",
+    "translations": {
+      "af": "Tik op die een wat pas.",
+      "de": "Tippe auf die passende Antwort.",
+      "es-MX": "Toca la opción que corresponda.",
+      "fr": "Touche la réponse qui convient.",
+      "zu": "Thinta leyo efanele."
+    }
+  },
+  "q3_where": {
+    "en": "Tap where to look.",
+    "translations": {
+      "af": "Tik op die plek waar jy moet kyk.",
+      "de": "Tippe auf die Stelle, an der du nachsehen kannst.",
+      "es-MX": "Toca dónde buscar.",
+      "fr": "Touche l'endroit où chercher.",
+      "zu": "Thinta lapho ongabheka khona."
+    }
+  },
+  "q3_find": {
+    "en": "Where is the air better? Tap it.",
+    "translations": {
+      "af": "Waar is die lug beter? Tik daarop.",
+      "de": "Wo ist die Luft besser? Tippe darauf.",
+      "es-MX": "¿Dónde está mejor el aire? Tócalo.",
+      "fr": "Où l'air est-il meilleur ? Touche cet endroit.",
+      "zu": "Kuphi lapho umoya ungcono khona? Kuthinte."
+    }
+  },
+  "q3_verify": {
+    "en": "Tap the rule about smoke.",
+    "translations": {
+      "af": "Tik op die reël oor rook.",
+      "de": "Tippe auf die Regel über Rauch.",
+      "es-MX": "Toca la regla sobre el humo.",
+      "fr": "Touche la règle sur la fumée.",
+      "zu": "Thinta umthetho okhuluma ngentuthu."
+    }
+  }
+}

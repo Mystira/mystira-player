@@ -1,0 +1,25 @@
+.shell { min-height:100vh; background:#1a0d2e; color:#f5e6d3; font-family:ui-rounded,system-ui,sans-serif; }
+.controls { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:.8rem 1rem; background:#392254; color:#fff; }
+.controls label { display:flex; align-items:center; gap:.5rem; font-weight:700; }
+.controls select { min-height:44px; padding:.4rem; border-radius:.5rem; font:inherit; }
+.controls input { width:1.4rem; height:1.4rem; }
+.controls fieldset { display:flex; flex-wrap:wrap; gap:.5rem; border:1px solid #ffc17a; border-radius:.7rem; padding:.4rem .6rem .6rem; }
+.controls legend { font-weight:700; padding:0 .25rem; }
+.controls button { min-height:44px; border:2px solid #ffc17a; border-radius:.6rem; padding:.35rem .7rem; background:#2a1a4a; color:#fff; font:inherit; cursor:pointer; }
+.controls button[aria-pressed="true"] { background:#e8954a; color:#21112f; }
+.controls button:disabled { opacity:.5; cursor:not-allowed; }
+.profileChoices, .journeyChoices { align-items:center; }
+.journeyChoices { flex:1 1 auto; }
+.journeyDivider { margin-inline-start:.5rem; font-size:.9rem; color:#f5e6d3; }
+@media (max-width:700px) {
+  .controls { gap:.5rem; padding:.6rem; }
+  .controls fieldset { width:100%; }
+  .journeyDivider { flex-basis:100%; margin-inline-start:0; }
+}
+.controls button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.welcome { min-height:85vh; display:grid; place-content:center; justify-items:center; gap:1rem; text-align:center; padding:2rem; }
+.welcome h1 { font-size:clamp(2rem,7vw,5rem); margin:0; }
+.welcome p { margin:0; }
+.welcome button { min-height:48px; border:0; border-radius:1rem; padding:.8rem 1.5rem; background:#e8954a; color:#21112f; font:inherit; font-weight:800; cursor:pointer; }
+.welcome button:disabled { opacity:.5; }
+.kicker { color:#ffc17a; text-transform:uppercase; letter-spacing:.12em; font-weight:800; }

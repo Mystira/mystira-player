@@ -1,0 +1,290 @@
+# =============================================================================
+# Production deploy for player.mystira.app.
+#
+# THIS REPOSITORY IS PUBLIC. Everything in this file — comments, error text and
+# step summaries — is world-readable. Do not name internal Azure resources,
+# resource groups, key vaults or internal repository paths here. Operators:
+# see the internal Mystira deploy runbook for resource names and token sources.
+#
+# PREREQUISITES (this workflow fails closed until all are true):
+#   1. The production Static Web App exists. For the first content upload,
+#      verify_target=bootstrap checks its Azure default hostname before DNS is
+#      bound. Later releases use verify_target=public after domain binding.
+#      Infrastructure is managed in the internal Mystira repository.
+#   2. The `prod-player` environment exists here with required reviewers and a
+#      deployment branch policy limited to `main`.
+#   3. `AZURE_STATIC_WEB_APPS_API_TOKEN_PROD_PLAYER` is set on that environment.
+# =============================================================================
+name: "[CD] Player prod deploy"
+run-name: "Player prod → player.mystira.app (@${{ github.actor }})"
+
+# -----------------------------------------------------------------------------
+# MANUAL ONLY — DELIBERATELY NOT PUSH-TRIGGERED.
+#
+# `dev` is this repository's DEFAULT branch. A `push: [dev]` trigger (what
+# dev-player.yml uses for the dev site) would turn every merged PR into a
+# production release. Production is a three-gate promotion:
+#
+#   gate 1  operator dispatch     — a human chooses to release
+#   gate 2  branch guard          — the run must come from `main`
+#   gate 3  environment approval  — `prod-player` required reviewers
+#
+# The environment policy is enforced by GitHub for jobs that reference it.
+# Review changes to this workflow carefully: a change that removes the
+# environment reference would remove that approval gate.
+# -----------------------------------------------------------------------------
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why this release is going out (recorded in the run summary)"
+        type: string
+        required: true
+      search_indexing:
+        description: "Allow search engines to index player.mystira.app"
+        type: choice
+        options: [block, allow]
+        default: block
+      verify_target:
+        description: "bootstrap verifies the SWA default hostname before public DNS binding; public verifies player.mystira.app"
+        type: choice
+        options: [public, bootstrap]
+        default: public
+      bootstrap_url:
+        description: "For verify_target=bootstrap only: https://<default-hostname>.azurestaticapps.net (no trailing slash)"
+        type: string
+        required: false
+        default: ""
+
+# EXHAUSTIVE: the repository default is write on all scopes, so declaring this
+# block drops every scope not listed. Nothing here needs more than read.
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-player-prod
+  # NEVER cancel a production upload in flight — a half-uploaded content store
+  # is worse than a queued run.
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Guard (main only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require dispatch from the main branch
+        env:
+          # Compare the FULL ref, not `github.ref_name`: a TAG named `main`
+          # also yields ref_name == "main" and would pass a short comparison.
+          REF: ${{ github.ref }}
+          VERIFY_TARGET: ${{ inputs.verify_target }}
+          BOOTSTRAP_URL: ${{ inputs.bootstrap_url }}
+        run: |
+          set -euo pipefail
+          if [[ "$REF" != "refs/heads/main" ]]; then
+            echo "::error::Production deploys run from the 'main' branch only; this run was dispatched from '$REF'. Open a PR promoting dev -> main, then dispatch again from main."
+            exit 1
+          fi
+          if [[ "$VERIFY_TARGET" == "bootstrap" ]]; then
+            if [[ ! "$BOOTSTRAP_URL" =~ ^https://[a-z0-9-]+(\.[0-9]+)?\.azurestaticapps\.net$ ]]; then
+              echo "::error::Bootstrap verification requires an HTTPS Azure Static Web Apps default hostname without a path."
+              exit 1
+            fi
+          elif [[ "$VERIFY_TARGET" != "public" || -n "$BOOTSTRAP_URL" ]]; then
+            echo "::error::Public verification requires verify_target=public and an empty bootstrap_url."
+            exit 1
+          fi
+          echo "Dispatched from refs/heads/main at $GITHUB_SHA."
+
+  validate:
+    name: Typecheck, test, content, build
+    needs: [guard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # No `ref:` — actions/checkout defaults to github.sha, the commit pinned
+      # at dispatch time. Do NOT change this to `ref: main`: with
+      # cancel-in-progress false a queued run can start later than it was
+      # dispatched, and a branch name would be re-resolved to whatever the tip
+      # is then. Production must deploy the commit the operator approved.
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Validate accepted story fixtures
+        run: |
+          python -m pip install --disable-pip-version-check pyyaml jsonschema
+          for story in content/manor/core-preview.story.yaml content/manor/pumpkin-gate.story.yaml; do
+            python scripts/check-content.py schema/story-schema-2.1.json "$story"
+          done
+          python -m unittest scripts/test_check_content.py
+
+      # dev-player.yml additionally runs fire-door.story.yaml with
+      # continue-on-error: true. That step is INTENTIONALLY ABSENT here: a
+      # draft-content check that cannot fail is reporting, not gating, and
+      # draft content must not reach production unnoticed.
+
+      - name: Build
+        env:
+          # Initial production release uses the existing demo landing story.
+          VITE_DEFAULT_STORY: mummys-party
+        run: pnpm build
+
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
+      # The initial production release intentionally uses the existing demo
+      # config. Vite copies public/config.json into dist/; guard the artifact
+      # itself so a later config change cannot silently change this release.
+      - name: Assert build output shape
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/config.json
+          node -e 'const config = require("./dist/config.json"); if (config.mode !== "local" || config.demo !== true) { console.error("Production demo config must have mode=local and demo=true"); process.exit(1); }'
+
+      # Search-indexing policy is an explicit, reversible operator choice.
+      # Written AFTER the build on purpose: Vite copies public/ into dist/, so
+      # a robots.txt written earlier would be overwritten by the committed one.
+      - name: Apply search indexing policy
+        env:
+          INDEXING: ${{ inputs.search_indexing }}
+        run: |
+          set -euo pipefail
+          if [[ "$INDEXING" == "block" ]]; then
+            printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+            echo "::notice::robots.txt set to Disallow (search_indexing=block)."
+          else
+            printf 'User-agent: *\nAllow: /\n' > dist/robots.txt
+            echo "::warning::player.mystira.app will be search-indexable."
+          fi
+
+      # The deploy-verification discriminator. Without a served build identifier
+      # a green upload and an unchanged site are indistinguishable.
+      - name: Stamp build with the deployed commit
+        run: |
+          set -euo pipefail
+          printf '{"sha":"%s","ref":"%s","builtAt":"%s"}\n' \
+            "$GITHUB_SHA" \
+            "$GITHUB_REF_NAME" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            > dist/version.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-dist-prod
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          # Required so a re-run of a failed job replaces the earlier artifact
+          # instead of silently reusing it.
+          overwrite: true
+
+  deploy-prod:
+    name: Deploy player.mystira.app
+    needs: [validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Gate 3. `prod-player` MUST carry required reviewers and a deployment
+    # branch policy limited to `main` BEFORE this file lands on main — GitHub
+    # auto-creates a referenced environment with NO protection at all, so an
+    # unconfigured environment name is decorative, not a gate.
+    environment:
+      name: prod-player
+      url: ${{ inputs.verify_target == 'bootstrap' && inputs.bootstrap_url || 'https://player.mystira.app' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: player-dist-prod
+          path: dist
+
+      # Fails with a CREDENTIAL error rather than letting the deploy action
+      # emit a generic upload failure that reads like a build problem.
+      - name: Require deployment token
+        env:
+          SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PROD_PLAYER }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SWA_TOKEN:-}" ]]; then
+            echo "::error::AZURE_STATIC_WEB_APPS_API_TOKEN_PROD_PLAYER is not set on the 'prod-player' environment. This is a MISSING CREDENTIAL, not a test or build failure. See the internal Mystira deploy runbook for the token source."
+            exit 1
+          fi
+          echo "Deployment token present."
+
+      - name: Upload to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PROD_PLAYER }}
+          action: upload
+          app_location: dist
+          output_location: ""
+          skip_app_build: true
+          # `production_branch` is DELIBERATELY OMITTED, unlike dev-player.yml
+          # which pins it to `dev`. Copying `production_branch: dev` into a run
+          # sourced from `main` risks routing the upload to a named preview
+          # environment — a green run with the live site unchanged.
+          # NOTE: that routing behaviour is asserted from the input's purpose
+          # and from house convention (every production deploy in the internal
+          # Mystira workflows omits this input), NOT verified against the
+          # action's documented semantics. The version check below is what
+          # actually catches it if the assumption is wrong.
+
+      # Runtime verification. A successful upload is NOT evidence the site
+      # changed: edge propagation is asynchronous and the content store can lag
+      # behind a reported-green upload.
+      - name: Verify the live site serves this commit
+        env:
+          TARGET_URL: ${{ inputs.verify_target == 'bootstrap' && inputs.bootstrap_url || 'https://player.mystira.app' }}
+          # `reason` is free-form operator text. It is bound through the env
+          # context, NEVER interpolated into the script body: an expression
+          # expanded inline is substituted before bash parses the line, so a
+          # crafted value would execute. This repo is PUBLIC.
+          DEPLOY_REASON: ${{ inputs.reason }}
+          INDEXING: ${{ inputs.search_indexing }}
+          VERIFY_TARGET: ${{ inputs.verify_target }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6 7 8; do
+            # grep/cut rather than jq or python: this job has no checkout and
+            # no language setup, so it must not depend on an interpreter or on
+            # a tool that merely happens to be on the runner image today.
+            SERVED="$(curl -fsSL --max-time 20 "$TARGET_URL/version.json" 2>/dev/null \
+              | grep -o '"sha":"[0-9a-fA-F]*"' | head -1 | cut -d'"' -f4 || true)"
+            if [[ "$SERVED" == "$GITHUB_SHA" ]]; then
+              echo "::notice::Verified $TARGET_URL serves $GITHUB_SHA"
+              {
+                echo "### Player production deploy"
+                echo ""
+                echo "| Field | Value |"
+                echo "| --- | --- |"
+                echo "| Target | $TARGET_URL |"
+                echo "| Commit | \`$GITHUB_SHA\` |"
+                echo "| Indexing | $INDEXING |"
+                echo "| Verification target | $VERIFY_TARGET |"
+                printf '| Reason | %s |\n' "$DEPLOY_REASON"
+                echo "| Verified | yes — /version.json matches |"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt $attempt: served='${SERVED:-<none>}' expected='$GITHUB_SHA'; retrying in 20s"
+            sleep 20
+          done
+          echo "::error::$TARGET_URL did not serve $GITHUB_SHA within ~3 minutes. The upload step reported success — treat this as an UNVERIFIED deploy and check the deployment target before re-running."
+          {
+            echo "### Player production deploy — UNVERIFIED"
+            echo ""
+            echo "Upload reported success but \`$TARGET_URL/version.json\` never returned \`$GITHUB_SHA\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1

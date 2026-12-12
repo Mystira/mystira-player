@@ -1,0 +1,86 @@
+{
+  "status": "Unreviewed demo translation. Not approved teaching content: a German speaker and an educator must review meaning, wording and age fit before use beyond the demo.",
+  "voice": "No recorded clips. The player speaks these lines with the browser German voice (de-DE).",
+  "lines": {
+    "spot_table:0": {
+      "en": "A fire hazard can start a fire, or trap us inside.",
+      "de": "Eine Brandgefahr kann ein Feuer auslösen oder uns drinnen einsperren."
+    },
+    "spot_table_after:0": {
+      "en": "Battery candles are safer than real candles. Same glow, no flame.",
+      "de": "Batteriekerzen sind sicherer als echte Kerzen. Gleiches Leuchten, keine Flamme."
+    },
+    "spot_corner:0": {
+      "en": "The corner with the lamp",
+      "de": "Die Ecke mit der Lampe"
+    },
+    "spot_corner_after:0": {
+      "en": "Paper burns fast. Keep it far away from hot lamps.",
+      "de": "Papier brennt schnell. Halte es weit weg von heißen Lampen."
+    },
+    "spot_backdoor:0": {
+      "en": "The back door",
+      "de": "Die Hintertür"
+    },
+    "spot_backdoor_after:0": {
+      "en": "Fine. Smaller dance floor.",
+      "de": "Na gut. Eine kleinere Tanzfläche."
+    },
+    "spot_backdoor_after:1": {
+      "en": "A blocked door traps us inside. Doors must stay clear.",
+      "de": "Eine versperrte Tür sperrt uns drinnen ein. Türen müssen frei bleiben."
+    },
+    "spot_lights:0": {
+      "en": "The wall with the party lights",
+      "de": "Die Wand mit den Partylichtern"
+    },
+    "spot_lights_after:0": {
+      "en": "Too many plugs make a socket hot. Fewer plugs are safer.",
+      "de": "Zu viele Stecker machen eine Steckdose heiß. Weniger Stecker sind sicherer."
+    },
+    "zoe_s1_02:0": {
+      "en": "Four hazards, all fixed. That is the first step: looking for fire hazards.",
+      "de": "Vier Gefahren, alle behoben. Das ist der erste Schritt: nach Brandgefahren suchen."
+    },
+    "max_s1_01:0": {
+      "en": "The mummy cannot see the fire hazards. Tell him what to do.",
+      "de": "Die Mumie kann die Brandgefahren nicht sehen. Sag ihr, was zu tun ist."
+    },
+    "max_s1_01:1": {
+      "en": "Look at my lantern. A real candle!",
+      "de": "Schau dir meine Laterne an. Eine echte Kerze!"
+    },
+    "max_s1_01_after:0": {
+      "en": "Same glow and no flame. Much safer!",
+      "de": "Gleiches Leuchten und keine Flamme. Viel sicherer!"
+    },
+    "max_s1_02:0": {
+      "en": "My paper bats are on the lamp. So cosy!",
+      "de": "Meine Papierfledermäuse hängen an der Lampe. So gemütlich!"
+    },
+    "max_s1_02_after:0": {
+      "en": "On the wall! Paper burns fast near hot lamps.",
+      "de": "An die Wand! Papier brennt schnell in der Nähe heißer Lampen."
+    },
+    "max_s1_03:0": {
+      "en": "The sofa is against the back door. More dance floor!",
+      "de": "Das Sofa steht vor der Hintertür. Mehr Tanzfläche!"
+    },
+    "max_s1_03_after:0": {
+      "en": "Fine. Smaller dance floor, but a clear door.",
+      "de": "Na gut. Eine kleinere Tanzfläche, aber eine freie Tür."
+    },
+    "max_s1_04:0": {
+      "en": "Six plugs in one socket. So many lights!",
+      "de": "Sechs Stecker in einer Steckdose. So viele Lichter!"
+    },
+    "max_s1_04_after:0": {
+      "en": "Fewer plugs, cooler socket. Much safer.",
+      "de": "Weniger Stecker, kühlere Steckdose. Viel sicherer."
+    },
+    "max_s1_05:0": {
+      "en": "Four hazards, and you fixed every one. That is the first step: looking for fire hazards.",
+      "de": "Vier Gefahren, und du hast jede einzelne behoben. Das ist der erste Schritt: nach Brandgefahren suchen."
+    }
+  }
+}

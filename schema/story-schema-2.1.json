@@ -611,6 +611,11 @@
             },
             "description": "Optional scene media; null fields if not used"
           },
+          "auto_advance": {
+            "type": "boolean",
+            "description": "When true on a continue scene, advance after successful dialogue audio playback; Next stays visible and unavailable audio never triggers a timer",
+            "default": false
+          },
           "music": {
             "type": "object",
             "additionalProperties": false,
@@ -976,6 +981,11 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "alt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S"
                         }
                       }
                     }
@@ -1014,7 +1024,8 @@
                         ]
                       },
                       "title": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "\\S"
                       },
                       "parts": {
                         "type": "array",
@@ -1030,7 +1041,8 @@
                           ],
                           "properties": {
                             "id": {
-                              "type": "string"
+                              "type": "string",
+                              "pattern": "\\S"
                             },
                             "role": {
                               "enum": [
@@ -1045,13 +1057,18 @@
                               ]
                             },
                             "text": {
-                              "type": "string"
+                              "type": "string",
+                              "pattern": "\\S"
                             },
                             "image": {
                               "type": [
                                 "string",
                                 "null"
                               ]
+                            },
+                            "alt": {
+                              "type": "string",
+                              "pattern": "\\S"
                             }
                           }
                         }
@@ -1142,6 +1159,45 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 5
+              },
+              "outcomes": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["on_wrong"],
+                      "properties": {
+                        "on_wrong": {
+                          "type": "object", "additionalProperties": false, "required": ["text"],
+                          "properties": { "text": { "type": "string", "minLength": 1, "pattern": "\\S" }, "audio": { "type": ["string", "null"] } }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["on_correct"],
+                      "properties": {
+                        "on_correct": {
+                          "type": "object", "additionalProperties": false, "required": ["line"],
+                          "properties": {
+                            "image": {
+                              "type": "object", "additionalProperties": false, "required": ["src", "alt"],
+                              "properties": { "src": { "type": "string", "minLength": 1, "pattern": "\\S" }, "alt": { "type": "string", "minLength": 1, "pattern": "\\S" } }
+                            },
+                            "line": {
+                              "type": "object", "additionalProperties": false, "required": ["text"],
+                              "properties": { "text": { "type": "string", "minLength": 1, "pattern": "\\S" }, "audio": { "type": ["string", "null"] } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             }
           },
@@ -1195,6 +1251,51 @@
               "null"
             ],
             "description": "2.1: a slot the host may fill on this scene"
+          },
+          "assessment": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "2.1: assessment wording for a check scene",
+            "properties": {
+              "question": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["speaker", "text"],
+                "properties": {
+                  "speaker": { "type": "string", "minLength": 1, "pattern": "\\S" },
+                  "text": { "type": "string", "minLength": 1, "pattern": "\\S" }
+                }
+              },
+              "second_try_wrong": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["speaker", "text", "advance"],
+                "description": "Teaching line after a wrong second try; the child taps Next",
+                "properties": {
+                  "speaker": { "type": "string", "minLength": 1, "pattern": "\\S" },
+                  "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+                  "advance": { "enum": ["next_button"] }
+                }
+              }
+            }
+          },
+          "result_feedback": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["by_first_try_correct"],
+            "description": "2.1: selected result line for a three-question assessment",
+            "properties": {
+              "by_first_try_correct": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["0", "1-2", "3"],
+                "properties": {
+                  "0": { "type": "object", "additionalProperties": false, "required": ["speaker", "text"], "properties": { "speaker": { "type": "string", "minLength": 1, "pattern": "\\S" }, "text": { "type": "string", "minLength": 1, "pattern": "\\S" } } },
+                  "1-2": { "type": "object", "additionalProperties": false, "required": ["speaker", "text"], "properties": { "speaker": { "type": "string", "minLength": 1, "pattern": "\\S" }, "text": { "type": "string", "minLength": 1, "pattern": "\\S" } } },
+                  "3": { "type": "object", "additionalProperties": false, "required": ["speaker", "text"], "properties": { "speaker": { "type": "string", "minLength": 1, "pattern": "\\S" }, "text": { "type": "string", "minLength": 1, "pattern": "\\S" } } }
+                }
+              }
+            }
           }
         }
       }

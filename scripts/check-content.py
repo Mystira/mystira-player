@@ -1,12 +1,42 @@
 """Validate a Mystira story YAML 2.1 file: JSON Schema plus the cross-reference rules in content-format.md section 10."""
+import argparse
 import json
 import sys
 
 import yaml
 from jsonschema import Draft7Validator
 
-schema_path, content_path = sys.argv[1], sys.argv[2]
-doc = yaml.safe_load(open(content_path))
+class UniqueKeyLoader(yaml.SafeLoader):
+    pass
+
+
+def unique_mapping(loader, node):
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node)
+        if key in mapping:
+            raise yaml.constructor.ConstructorError(None, None, f"duplicate YAML key '{key}'", key_node.start_mark)
+        mapping[key] = loader.construct_object(value_node)
+    return mapping
+
+
+UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
+
+# --publication turns publication holds (below) into counted problems. Without it this is the demo content check: its
+# problem count says nothing about whether the story can publish. argparse rejects an unknown or misspelled option
+# (exit 2), so a mistyped publication flag can never fall back to the demo check and pass.
+parser = argparse.ArgumentParser(description="Validate a Mystira story YAML 2.1 file.")
+parser.add_argument("schema_path")
+parser.add_argument("content_path")
+parser.add_argument("--publication", action="store_true", help="count publication holds as problems")
+arguments = parser.parse_args()
+schema_path, content_path, publication = arguments.schema_path, arguments.content_path, arguments.publication
+try:
+    with open(content_path, encoding="utf-8") as content_file:
+        doc = yaml.load(content_file, Loader=UniqueKeyLoader)
+except yaml.YAMLError as cause:
+    print(f"{content_path}: 1 problem(s)\n  - yaml: {cause}")
+    sys.exit(1)
 errors: list[str] = []
 
 for e in sorted(Draft7Validator(json.load(open(schema_path))).iter_errors(doc), key=str):
@@ -35,12 +65,14 @@ def answer_resolves(sc: dict, ans: dict, where: str) -> None:
         errors.append(f"{where}: answer object '{ans['object']}' not in scene '{sc['id']}'")
     if "order" in ans:
         items = {i["id"] for i in inter.get("items", [])} if inter.get("kind") == "sequence" else set()
-        if set(ans["order"]) != items:
+        if len(ans["order"]) != len(items) or set(ans["order"]) != items:
             errors.append(f"{where}: answer order must name every sequence item of '{sc['id']}' exactly once")
     if "parts" in ans:
         parts = {p["id"] for p in inter.get("document", {}).get("parts", [])} if inter.get("kind") == "inspect" else set()
-        if not set(ans["parts"]) <= parts:
-            errors.append(f"{where}: answer parts not all in inspect document of '{sc['id']}'")
+        if len(ans["parts"]) != len(set(ans["parts"])) or not set(ans["parts"]) <= parts:
+            errors.append(f"{where}: answer parts must be unique IDs in inspect document of '{sc['id']}'")
+        if inter.get("kind") == "inspect" and len(ans["parts"]) < inter.get("min_marks", 1):
+            errors.append(f"{where}: inspect answer does not meet minimum marks")
 
 
 def boxes_ok(boxes: list[tuple[str, list[float]]], where: str) -> None:
@@ -59,6 +91,25 @@ def boxes_ok(boxes: list[tuple[str, list[float]]], where: str) -> None:
 
 for sc in scenes.values():
     w = f"scene '{sc['id']}'"
+    interaction = sc.get("interaction") or {}
+    if interaction.get("kind") == "sequence":
+        sequence_items = interaction.get("items", [])
+        sequence_ids = [item["id"] for item in sequence_items]
+        if len(sequence_ids) != len(set(sequence_ids)):
+            errors.append(f"{w}: sequence item IDs must be unique")
+        for item in sequence_items:
+            if item.get("image") and not (item.get("alt") or "").strip():
+                errors.append(f"{w}: sequence image '{item['id']}' needs alt text")
+    if interaction.get("kind") == "inspect":
+        inspect_parts = interaction.get("document", {}).get("parts", [])
+        inspect_ids = [part["id"] for part in inspect_parts]
+        if len(inspect_ids) != len(set(inspect_ids)):
+            errors.append(f"{w}: inspect part IDs must be unique")
+        if interaction.get("min_marks", 1) > len(inspect_parts):
+            errors.append(f"{w}: inspect minimum marks exceeds part count")
+        for part in inspect_parts:
+            if part.get("image") and not (part.get("alt") or "").strip():
+                errors.append(f"{w}: inspect image '{part['id']}' needs alt text")
     for b in sc.get("branches", []):
         if b.get("next_scene") and b["next_scene"] not in scenes:
             errors.append(f"{w}: branch '{b.get('id')}' goes to missing scene '{b['next_scene']}'")
@@ -74,6 +125,26 @@ for sc in scenes.values():
             errors.append(f"{w}: cast member '{c['character_id']}' is not a character")
     if sc.get("practice"):
         answer_resolves(sc, sc["practice"]["answer"], f"{w} practice")
+        outcomes = sc["practice"].get("outcomes") or {}
+        if outcomes and sc.get("interaction"):
+            errors.append(f"{w}: practice outcomes are only supported for choices and hotspots")
+        correct = sc["practice"]["answer"].get("branch") or sc["practice"]["answer"].get("object")
+        is_hotspot = any(b.get("object_id") for b in sc.get("branches", []))
+        ids = [b.get("object_id") if is_hotspot else b.get("id") for b in sc.get("branches", [])]
+        if outcomes and (correct not in ids or not ids or any(not item for item in ids) or len(ids) != len(set(ids))):
+            errors.append(f"{w}: practice outcomes require unique explicit choice or hotspot IDs")
+        if outcomes and is_hotspot:
+            bounded = {o["id"] for o in sc.get("objects", []) if len((o.get("geometry") or {}).get("bounds") or []) == 4}
+            for item in ids:
+                if item not in bounded:
+                    errors.append(f"{w}: outcome hotspot '{item}' needs an object with rectangular bounds")
+        for outcome_id, outcome in outcomes.items():
+            if outcome_id not in ids:
+                errors.append(f"{w}: outcome ID '{outcome_id}' does not match a selectable answer")
+            if "on_correct" in outcome and (is_hotspot or outcome_id != correct):
+                errors.append(f"{w}: on_correct is only allowed for the correct choice ID")
+            if "on_wrong" in outcome and outcome_id == correct:
+                errors.append(f"{w}: the correct answer cannot have on_wrong feedback")
     plain_choices = [b for b in sc.get("branches", []) if not b.get("object_id")]
     if sc.get("type") == "choice" and plain_choices and not 2 <= len(plain_choices) <= 4:
         errors.append(f"{w}: choices must number 2 to 4")
@@ -115,7 +186,24 @@ for prof in (doc.get("demo") or {}).get("profiles", []):
         if pid not in pieces:
             errors.append(f"demo '{prof['id']}': rationale for unknown piece '{pid}'")
 
+# Publication holds: speech intent the author has not resolved (S8, staged-scenes requirement 13.13). A scene with no
+# `lines` key has unresolved intent and cannot publish; the local demo may still narrate its description, labelled as
+# unresolved demo behaviour. `lines: []` is approved silence, but not beside a recorded `media.audio` clip whose speech
+# is unclassified: speech moves to authored lines with their own audio, a non-speech effect to sound_cues.
+holds: list[str] = []
+for sc in scenes.values():
+    if sc.get("lines") is None:
+        holds.append(f"scene '{sc['id']}': no authored lines, so its speech intent is unresolved; its content owner must supply lines or approve lines: []")
+    elif sc["lines"] == [] and (sc.get("media") or {}).get("audio"):
+        holds.append(f"scene '{sc['id']}': lines: [] beside a recorded media.audio clip; classify the clip before publication")
+if publication:
+    errors.extend(f"publication hold: {hold}" for hold in holds)
+
 print(f"{content_path}: {len(errors)} problem(s)")
 for e in errors:
     print("  -", e)
+if not publication:
+    print(f"  publication: not checked; {len(holds)} publication hold(s) not counted above (run with --publication)")
+    for hold in holds:
+        print("    hold:", hold)
 sys.exit(1 if errors else 0)
