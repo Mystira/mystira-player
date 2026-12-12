@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EngineError, type AnswerSubmission, type Engine, type EngineErrorKind, type EngineRequestOptions, type StartSessionRequest, type Step } from '../types';
-import { checkStep } from '../../schema/step';
+import { checkStep, isWithinPlayerPayloadLimits } from '../../schema/step';
 
 export interface BlazorReference {
   invokeMethodAsync(method: string, ...args: unknown[]): Promise<unknown>;
@@ -27,6 +27,7 @@ export class BlazorInteropEngine implements Engine {
     try { raw = await this.host.invokeMethodAsync(method, ...args); }
     catch { throw new EngineError('server', 'The story host could not complete this action.'); }
     if (options?.signal?.aborted) throw new DOMException('Player request cancelled', 'AbortError');
+    if (!isWithinPlayerPayloadLimits(raw)) throw new EngineError('unsupported', 'The story host returned an oversized scene.');
     const reply = ReplySchema.safeParse(raw);
     if (!reply.success || ('step' in reply.data && reply.data.step === undefined)) throw new EngineError('unsupported', 'The story host returned an unsupported scene.');
     if ('error' in reply.data) {

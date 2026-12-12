@@ -13,7 +13,7 @@ const TimestampYamlSchema = z.object({
 }).strict();
 const MusicProfiles = ['none', 'neutral', 'cozy', 'playful', 'wonder', 'mystery', 'tense', 'action', 'sad', 'victory'] as const;
 const MusicPaletteYamlSchema = z.object({
-  tracks_by_profile: z.record(z.enum(MusicProfiles), z.array(z.string())),
+  tracks_by_profile: z.partialRecord(z.enum(MusicProfiles), z.array(z.string())),
 }).strict();
 const InteractionYamlSchema = z.discriminatedUnion('kind', [
   z.object({

@@ -37,7 +37,27 @@ German is an optional, additive `de: { text, clipUrl? }` entry inside version 1;
 
 The element emits bubbling, composed `mp-ready`, `mp-node-enter`, `mp-answer`, `mp-complete` and `mp-error` events. `mp-answer` contains the answer **kind** only, never values or participant identity. Treat `mp-complete` as a notification and read authoritative completion and awards from the host session; repeated completion after Back is possible. The current element supports host-owned music (`music="host"`) and English UI chrome (`locale="en"`). Self-owned music, locale packs, typed unsupported-node details and the Blazor bridge remain in later integration work. The element also emits `mp-narration`, described under [Read to Me narration](#read-to-me-narration).
 
-### Capabilities
+## Host reply and Step limits
+
+The Player checks each untrusted Host reply and each `Step` before schema validation, including fields that the schema would otherwise discard. A reply over any limit is rejected as an unsupported scene. The same limits apply to a conflict reply's `currentStep`. These are ceilings, not recommended content sizes.
+
+| Limit | Maximum |
+| --- | ---: |
+| Counted payload size | 2,097,152 UTF-8 bytes |
+| Traversed values | 20,000 |
+| Nesting depth | 64 |
+| Keys per object | 512 |
+| Entries per array | 4,096 |
+| Length per string | 65,536 UTF-16 code units |
+
+Payload size counts UTF-8 bytes in object keys and string values, plus 8 bytes for each primitive value. Shared object references are allowed and counted each time they are traversed; cyclic references are rejected. These traversal limits include unknown fields. They are a guard on the JavaScript value returned by the Host, not a promise that serialized JSON of that value has the same byte count.
+
+Host object containers must be plain objects (including null-prototype objects) or ordinary arrays. Symbol-keyed, non-enumerable (other than array `length`) and accessor properties are rejected, as are exotic objects; proxy operations that throw also fail validation.
+
+The `Step` schema also caps `players` at 32, `prefetch` at 128 and `presentation.requires` at 64. For each node, the schema caps `media.layers`, `media.shots` and `overlays` at 128 each, `characters` at 32, `speakers` at 128 and `lines` at 256. Each shot's `layers` and `overlays` are capped at 128 and its `characters` at 32. Each narration or dialogue line's `wordTimings` is capped at 4,096. Further node rules still apply: a scene or shot may have at most 3 characters in distinct positions. A Host should bound its projection before calling the Player; the Player rejects an invalid Step rather than truncating it.
+
+## Capabilities
+
 A Host reads which presentation capabilities this Player build supports before it projects a Step, and sends only Steps whose `presentation.requires` the list covers.
 
 ```js

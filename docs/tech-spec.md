@@ -216,6 +216,7 @@ Engine rules (`LocalEngine` and the player API both follow them):
 - A `check` with `attempt: 2` is never scored.
 - In practice mode the player judges each try locally and submits only the final, correct answer, with `wrongTries`. After `revealAfter` wrong tries (default 3) the player shows where the answer is and the child still makes the final tap, so no child gets stuck and the engine never has to rescue a practice piece.
 - Errors are `EngineError` with kind `network`, `auth`, `notFound`, `conflict`, `unsupported` or `server`.
+- Every Host reply and `Step` is checked against the [Host reply and Step limits](./element-host.md#host-reply-and-step-limits) before schema validation. Oversized or cyclic values are rejected; a Host should project bounded scene data rather than rely on Player-side truncation.
 
 ## 6. Node schema
 

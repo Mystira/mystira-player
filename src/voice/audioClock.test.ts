@@ -38,10 +38,16 @@ describe('startAudioClock', () => {
   it('does not call onFrame when only wall-clock time passes', () => {
     vi.useFakeTimers();
     try {
+      // Fake timers replace rAF; keep frame delivery under the test's explicit step() control.
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callbacks.set(nextId, callback); return nextId++; });
+      vi.stubGlobal('cancelAnimationFrame', cancel);
       const onFrame = vi.fn();
-      startAudioClock(onFrame);
+      const stop = startAudioClock(onFrame);
       vi.advanceTimersByTime(10_000);
       expect(onFrame).not.toHaveBeenCalled();
+      expect(callbacks.size).toBe(1);
+      stop();
+      expect(callbacks.size).toBe(0);
     } finally { vi.useRealTimers(); }
   });
 

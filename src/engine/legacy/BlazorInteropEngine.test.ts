@@ -19,6 +19,17 @@ describe('BlazorInteropEngine', () => {
     expect(invokeMethodAsync).toHaveBeenCalledTimes(1);
   });
 
+  it('rejects an oversized Host reply before parsing can discard unknown fields', async () => {
+    const engine = new BlazorInteropEngine({ invokeMethodAsync: vi.fn().mockResolvedValue({ step, ignored: 'x'.repeat(65_537) }) });
+    await expect(engine.resumeSession('session-1')).rejects.toEqual(new EngineError('unsupported', 'The story host returned an oversized scene.'));
+  });
+
+  it('rejects an oversized conflict currentStep before exposing it for refresh', async () => {
+    const currentStep = { ...step, node: { ...step.node, ignored: 'x'.repeat(65_537) } };
+    const engine = new BlazorInteropEngine({ invokeMethodAsync: vi.fn().mockResolvedValue({ error: { kind: 'conflict', message: 'Scene moved', currentStep } }) });
+    await expect(engine.resumeSession('session-1')).rejects.toEqual(new EngineError('unsupported', 'The story host returned an oversized scene.'));
+  });
+
   it('keeps presentation.requires and Host feedback from the host, instead of stripping them', async () => {
     const hostStep = feedbackStep();
     const engine = new BlazorInteropEngine({ invokeMethodAsync: vi.fn().mockResolvedValue({ step: hostStep }) });
