@@ -246,7 +246,9 @@ const plain = (text: string, audioUrl?: string) => ({ speakerId: 'narrator' as c
 const timed = () => sceneStep([timedLine]);
 const request = { activityId: 'story', players: [] };
 
-async function mount(step: Step, props: Partial<Parameters<typeof Player>[0]> = {}, respond: ReturnType<typeof vi.fn> = vi.fn().mockRejectedValue(new Error('stays on the scene'))) {
+type RespondMock = ReturnType<typeof vi.fn<Engine['respond']>>;
+
+async function mount(step: Step, props: Partial<Parameters<typeof Player>[0]> = {}, respond: RespondMock = vi.fn<Engine['respond']>().mockRejectedValue(new Error('stays on the scene'))) {
   const engine: Engine = { startSession: vi.fn().mockResolvedValue(step), resumeSession: vi.fn(), respond };
   const view = render(<Player engine={engine} startRequest={request} initialGesture {...props} />);
   await screen.findByRole('heading', { name: 'At the gate' });
@@ -255,7 +257,7 @@ async function mount(step: Step, props: Partial<Parameters<typeof Player>[0]> = 
   return { engine, respond, view, reading, words };
 }
 /** Mounts a step whose first line has a recorded clip, started and running. */
-async function playing(step: Step, props: Partial<Parameters<typeof Player>[0]> = {}, respond?: ReturnType<typeof vi.fn>) {
+async function playing(step: Step, props: Partial<Parameters<typeof Player>[0]> = {}, respond?: RespondMock) {
   const mounted = await mount(step, props, respond);
   await waitFor(() => expect(FakeAudio.all.length).toBeGreaterThan(0));
   const sound = FakeAudio.all[0]!;
@@ -472,7 +474,7 @@ describe('Read to Me acceptance: interruptions', () => {
 describe('Read to Me acceptance: auto-advance', () => {
   // 12. Requirement 7.3
   it('7.3: the last recorded clip of an autoAdvance continue scene ending with narration on submits continue exactly once', async () => {
-    const respond = vi.fn().mockRejectedValue(new Error('stays on the scene'));
+    const respond = vi.fn<Engine['respond']>().mockRejectedValue(new Error('stays on the scene'));
     await mount(sceneStep([plain('One.', '/one.mp3'), plain('Two.', '/two.mp3')], { autoAdvance: true }), {}, respond);
     await waitFor(() => expect(FakeAudio.all).toHaveLength(1));
     act(() => { last().onended?.(); });
@@ -489,14 +491,14 @@ describe('Read to Me acceptance: auto-advance', () => {
 
   // 13. Requirements 7.2, 7.4, 7.5
   describe('7.2, 7.4, 7.5: no respond call in Silent_Mode', () => {
-    const expectWaiting = async (respond: ReturnType<typeof vi.fn>) => {
+    const expectWaiting = async (respond: RespondMock) => {
       await settle();
       expect(respond).not.toHaveBeenCalled();
       expect(button('Next')).not.toBeNull();
     };
 
     it('with no audio, when browser speech finishes', async () => {
-      const respond = vi.fn().mockRejectedValue(new Error('stays on the scene'));
+      const respond = vi.fn<Engine['respond']>().mockRejectedValue(new Error('stays on the scene'));
       await mount(sceneStep([plain('No sound here.')], { autoAdvance: true }), {}, respond);
       await waitFor(() => expect(speak).toHaveBeenCalledTimes(1));
       completeSpeech();
@@ -504,7 +506,7 @@ describe('Read to Me acceptance: auto-advance', () => {
     });
 
     it('with failed audio while speech is available', async () => {
-      const respond = vi.fn().mockRejectedValue(new Error('stays on the scene'));
+      const respond = vi.fn<Engine['respond']>().mockRejectedValue(new Error('stays on the scene'));
       await mount(sceneStep([plain('Broken clip.', '/broken.mp3')], { autoAdvance: true }), {}, respond);
       await waitFor(() => expect(FakeAudio.all).toHaveLength(1));
       act(() => { last().onerror?.(); });
@@ -514,7 +516,7 @@ describe('Read to Me acceptance: auto-advance', () => {
     });
 
     it('when muted', async () => {
-      const respond = vi.fn().mockRejectedValue(new Error('stays on the scene'));
+      const respond = vi.fn<Engine['respond']>().mockRejectedValue(new Error('stays on the scene'));
       await mount(sceneStep([plain('Muted line.', '/muted.mp3')], { autoAdvance: true }), { muted: true }, respond);
       await settle();
       expect(FakeAudio.all).toHaveLength(0);
@@ -522,7 +524,7 @@ describe('Read to Me acceptance: auto-advance', () => {
     });
 
     it('with narration off and the line replayed', async () => {
-      const respond = vi.fn().mockRejectedValue(new Error('stays on the scene'));
+      const respond = vi.fn<Engine['respond']>().mockRejectedValue(new Error('stays on the scene'));
       await mount(sceneStep([plain('Welcome.', '/welcome.mp3')], { autoAdvance: true }), {}, respond);
       await waitFor(() => expect(FakeAudio.all).toHaveLength(1));
       fireEvent.click(screen.getByRole('button', { name: 'Narration on' }));
@@ -598,7 +600,7 @@ describe('Read to Me acceptance: failure classification', () => {
     FakeAudio.playImpl = reject('NotAllowedError');
     const { states, onNarration } = withStates();
     const nextStep = sceneStep([plain('Inside.')], { autoAdvance: false }, 'hall', '2');
-    const respond = vi.fn().mockResolvedValue(nextStep);
+    const respond = vi.fn<Engine['respond']>().mockResolvedValue(nextStep);
     await mount(welcome(), { onNarration }, respond);
     await waitFor(() => expect(button('Play')).not.toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
