@@ -17,7 +17,7 @@ export function regionInsidePicture(region: z.infer<typeof RegionShapeSchema>): 
 export const RegionSchema = RegionShapeSchema.refine(regionInsidePicture, { message: 'Region must have size and lie inside the picture' });
 export type Region = z.infer<typeof RegionSchema>;
 /** `speakerId` (capability `speakers.bound@1`) names who says a task or question; it must be one of the node's speakers. */
-export const NarrationSchema = z.object({ text: z.string(), audioUrl: MediaUrlSchema.optional(), speakerId: z.string().min(1).optional(), wordTimings: z.array(z.object({ word: z.string(), startMs: z.number(), endMs: z.number() })).optional() });
+export const NarrationSchema = z.object({ text: z.string(), audioUrl: MediaUrlSchema.optional(), speakerId: z.string().min(1).optional(), wordTimings: z.array(z.object({ word: z.string(), startMs: z.number(), endMs: z.number() })).max(4_096).optional() });
 /** One line of Host-selected feedback. */
 export const FeedbackLineSchema = z.object({ speakerId: z.string().min(1), text: z.string().trim().min(1), audioUrl: MediaUrlSchema.optional() }).strict();
 /**
@@ -36,17 +36,17 @@ export const OverlaySchema = z.object({ id: z.string(), text: z.string(), anchor
  */
 export const StepShotSchema = z.object({
   id: z.string().min(1), imageUrl: MediaUrlSchema, alt: z.string().min(1),
-  layers: z.array(StageLayerSchema).optional(), characters: z.array(NodeCharacterSchema).optional(), overlays: z.array(OverlaySchema).optional(),
+  layers: z.array(StageLayerSchema).max(128).optional(), characters: z.array(NodeCharacterSchema).max(32).optional(), overlays: z.array(OverlaySchema).max(128).optional(),
   fromLine: z.number().int().min(0).optional(),
 }).strict();
 export type StepShot = z.infer<typeof StepShotSchema>;
 export const SceneBaseSchema = z.object({
   id: z.string(), title: z.string().optional(),
-  media: z.object({ imageUrl: MediaUrlSchema.optional(), alt: z.string().optional(), video: z.object({ url: MediaUrlSchema, posterUrl: MediaUrlSchema.optional(), onEnd: z.enum(['advance', 'stop']), skippable: z.boolean() }).optional(), layers: z.array(StageLayerSchema).optional(), shots: z.array(StepShotSchema).min(1).optional() }),
-  characters: z.array(NodeCharacterSchema),
-  speakers: z.array(z.object({ id: z.string(), name: z.string(), avatarUrl: MediaUrlSchema.optional(), colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/), voice: z.object({ pitch: z.number(), rate: z.number() }).optional() })),
-  lines: z.array(z.object({ speakerId: z.union([z.string(), z.literal('narrator')]), text: z.string(), audioUrl: MediaUrlSchema.optional(), wordTimings: z.array(z.object({ word: z.string(), startMs: z.number(), endMs: z.number() })).optional() })),
-  task: NarrationSchema.optional(), overlays: z.array(OverlaySchema),
+  media: z.object({ imageUrl: MediaUrlSchema.optional(), alt: z.string().optional(), video: z.object({ url: MediaUrlSchema, posterUrl: MediaUrlSchema.optional(), onEnd: z.enum(['advance', 'stop']), skippable: z.boolean() }).optional(), layers: z.array(StageLayerSchema).max(128).optional(), shots: z.array(StepShotSchema).min(1).max(128).optional() }),
+  characters: z.array(NodeCharacterSchema).max(32),
+  speakers: z.array(z.object({ id: z.string(), name: z.string(), avatarUrl: MediaUrlSchema.optional(), colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/), voice: z.object({ pitch: z.number(), rate: z.number() }).optional() })).max(128),
+  lines: z.array(z.object({ speakerId: z.union([z.string(), z.literal('narrator')]), text: z.string(), audioUrl: MediaUrlSchema.optional(), wordTimings: z.array(z.object({ word: z.string(), startMs: z.number(), endMs: z.number() })).max(4_096).optional() })).max(256),
+  task: NarrationSchema.optional(), overlays: z.array(OverlaySchema).max(128),
   feedback: NodeFeedbackSchema.optional(),
   music: z.object({ profile: z.string() }).optional(), exitAllowed: z.boolean().optional(), rationale: z.object({ differs: z.boolean(), text: z.string() }).optional(), slot: z.string().optional(), autoAdvance: z.boolean().optional(),
 });

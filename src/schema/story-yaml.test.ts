@@ -151,4 +151,13 @@ describe('Story YAML foundation schema', () => {
     authored.scenes[0].narration_timestamps[0].startMs = -1;
     expect(StoryYamlSchema.safeParse(authored).success).toBe(false);
   });
+
+  it('preserves sparse music profile maps and rejects undeclared profile keys', () => {
+    const authored = parse(corePreview);
+    authored.music_palette = { tracks_by_profile: { cozy: ['track-a'], mystery: [] } };
+    expect(StoryYamlSchema.parse(authored).music_palette).toEqual(authored.music_palette);
+
+    authored.music_palette.tracks_by_profile.unknown = ['track-b'];
+    expect(StoryYamlSchema.safeParse(authored).success).toBe(false);
+  });
 });

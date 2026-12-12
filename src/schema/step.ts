@@ -18,14 +18,62 @@ const StepSchema = z.object({
   sessionId: z.string().min(1),
   version: z.string().min(1),
   ageGroupId: z.enum(['1-2', '3-5', '6-9', '10-12', '13-18', '19+']),
-  players: z.array(SessionPlayerSchema),
+  players: z.array(SessionPlayerSchema).max(32),
   activePlayerId: z.string().optional(),
   node: z.unknown(),
   canGoBack: z.boolean().optional(),
   progress: z.object({ done: z.number().int().min(0), total: z.number().int().min(0) }).optional(),
-  prefetch: z.array(MediaUrlSchema).optional(),
-  presentation: z.object({ requires: z.array(CapabilitySchema) }).strict().optional(),
+  prefetch: z.array(MediaUrlSchema).max(128).optional(),
+  presentation: z.object({ requires: z.array(CapabilitySchema).max(64) }).strict().optional(),
 });
+
+/** Bound Host data before Zod walks nested values, including fields its schemas would strip. */
+export function isWithinPlayerPayloadLimits(raw: unknown): boolean {
+  const pending: { value: unknown; depth: number; leaving?: boolean }[] = [{ value: raw, depth: 0 }];
+  const active = new WeakSet<object>();
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  let count = 0;
+  try {
+    while (pending.length) {
+      const pendingEntry = pending.pop()!;
+      const { value, depth } = pendingEntry;
+      if (pendingEntry.leaving) {
+        active.delete(value as object);
+        continue;
+      }
+      if (++count > 20_000 || depth > 64) return false;
+      if (typeof value === 'string') {
+        if (value.length > 65_536) return false;
+        bytes += encoder.encode(value).byteLength;
+      } else if (typeof value === 'object' && value !== null) {
+        if (active.has(value)) return false;
+        active.add(value);
+        const isArray = Array.isArray(value);
+        const prototype = Object.getPrototypeOf(value);
+        if (isArray ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) return false;
+        if (isArray && value.length > 4_096) return false;
+        const keys = Reflect.ownKeys(value).filter((key) => !isArray || key !== 'length');
+        if (!isArray && keys.length > 512) return false;
+        pending.push({ value, depth, leaving: true });
+        for (const key of keys) {
+          if (typeof key !== 'string') return false;
+          const property = Object.getOwnPropertyDescriptor(value, key);
+          if (!property?.enumerable || !('value' in property)) return false;
+          bytes += encoder.encode(key).byteLength;
+          pending.push({ value: property.value, depth: depth + 1 });
+        }
+      } else {
+        bytes += 8;
+      }
+      if (bytes > 2_097_152) return false;
+    }
+    return true;
+  } catch {
+    // A hostile proxy or getter is invalid Host data, never a renderable Step.
+    return false;
+  }
+}
 
 /** Fields that exist only under a capability. A Step that sends one must also list it in `presentation.requires`. */
 function impliedCapabilities(node: Record<string, unknown>): Capability[] {
@@ -49,6 +97,7 @@ export type StepCheck =
  * `invalid`: the Player rejects it rather than letting the schema drop it, so a Host never loses meaning silently.
  */
 export function checkStep(raw: unknown, supported: readonly string[] = PLAYER_CAPABILITIES): StepCheck {
+  if (!isWithinPlayerPayloadLimits(raw)) return { ok: false, reason: 'invalid', sceneId: undefined, message: 'Step exceeds Player payload limits.' };
   const sceneId = typeof raw === 'object' && raw !== null && typeof (raw as { node?: { id?: unknown } }).node?.id === 'string' ? (raw as { node: { id: string } }).node.id : undefined;
   const shell = StepSchema.safeParse(raw);
   if (!shell.success) return { ok: false, reason: 'invalid', sceneId, message: issues(shell.error) };

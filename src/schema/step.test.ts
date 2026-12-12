@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/feedback-steps.v1.proposed.json';
-import { checkStep, PLAYER_CAPABILITIES } from './step';
+import { checkStep, isWithinPlayerPayloadLimits, PLAYER_CAPABILITIES } from './step';
 
 // The agreed Host Step fixture: a byte copy of `.kiro/specs/staged-scenes/fixtures/feedback-steps.v1.proposed.json`
 // at #71 head 25687c8 (SHA-256 8369AE39…).
@@ -24,6 +24,66 @@ describe('checkStep with the agreed Host fixture', () => {
 });
 
 describe('checkStep rejects instead of discarding', () => {
+  it('accepts a bounded Step and rejects oversized strings before unknown node fields can be discarded', () => {
+    const bounded = byCase('practice: first');
+    bounded.node.ignored = 'x'.repeat(65_536);
+    expect(checkStep(bounded)).toMatchObject({ ok: true });
+
+    bounded.node.ignored = 'x'.repeat(65_537);
+    expect(checkStep(bounded)).toMatchObject({ ok: false, reason: 'invalid', message: 'Step exceeds Player payload limits.' });
+  });
+
+  it('rejects oversized arrays before schema parsing', () => {
+    const oversized = byCase('practice: first');
+    oversized.node.ignored = Array.from({ length: 4_097 }, () => null);
+    expect(checkStep(oversized)).toMatchObject({ ok: false, reason: 'invalid', message: 'Step exceeds Player payload limits.' });
+  });
+
+  it('bounds total UTF-8 bytes and traversed values, including otherwise discarded fields', () => {
+    const multibyte = 'あ'.repeat(65_536);
+    expect(isWithinPlayerPayloadLimits(Array(10).fill(multibyte))).toBe(true);
+    expect(isWithinPlayerPayloadLimits(Array(11).fill(multibyte))).toBe(false);
+
+    const values = (groups: number) => Array.from({ length: groups }, () => Array(4_096).fill(null));
+    expect(isWithinPlayerPayloadLimits(values(4))).toBe(true);
+    expect(isWithinPlayerPayloadLimits(values(5))).toBe(false);
+  });
+
+  it('accepts depth 64 and rejects depth 65', () => {
+    const nested = (depth: number) => {
+      let value: unknown = null;
+      for (let index = 0; index < depth; index += 1) value = [value];
+      return value;
+    };
+    expect(isWithinPlayerPayloadLimits(nested(64))).toBe(true);
+    expect(isWithinPlayerPayloadLimits(nested(65))).toBe(false);
+  });
+
+  it('rejects cycles while allowing shared acyclic references', () => {
+    const shared = { text: 'safe' };
+    const bounded = byCase('practice: first');
+    bounded.node.ignored = { first: shared, second: shared };
+    expect(checkStep(bounded)).toMatchObject({ ok: true });
+
+    const cyclic = byCase('practice: first');
+    cyclic.node.ignored = cyclic;
+    expect(checkStep(cyclic)).toMatchObject({ ok: false, reason: 'invalid', message: 'Step exceeds Player payload limits.' });
+  });
+
+  it('rejects hidden, accessor and symbol properties on Host data', () => {
+    const hidden = byCase('practice: first');
+    Object.defineProperty(hidden.node, 'ignored', { value: 'hidden', enumerable: false });
+    expect(checkStep(hidden)).toMatchObject({ ok: false, reason: 'invalid' });
+
+    const accessor = byCase('practice: first');
+    Object.defineProperty(accessor.node, 'ignored', { enumerable: true, get: () => { throw new Error('host getter'); } });
+    expect(checkStep(accessor)).toMatchObject({ ok: false, reason: 'invalid' });
+
+    const symbol = byCase('practice: first');
+    Object.defineProperty(symbol.node, Symbol('ignored'), { value: 'hidden', enumerable: true });
+    expect(checkStep(symbol)).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
   it('reports an unknown required capability as unsupported, by name', () => {
     const step = byCase('practice: first');
     step.presentation = { requires: ['speakers.bound@1', 'stage.clock@1', 'stage.motion@1'] };
