@@ -116,23 +116,22 @@ jobs:
 
       - name: Build
         env:
-          # OPEN QUESTION — carried over from the dev workflow unchanged.
-          # Confirm the production landing story before the first release.
+          # Initial production release uses the existing demo landing story.
           VITE_DEFAULT_STORY: mummys-party
         run: pnpm build
 
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
 
-      # OPEN QUESTION: public/config.json selects demo mode and is copied into
-      # dist/ verbatim by the build. Confirm the production value before the
-      # first release — the step below only asserts the file EXISTS, it does
-      # not validate which mode it selects.
+      # The initial production release intentionally uses the existing demo
+      # config. Vite copies public/config.json into dist/; guard the artifact
+      # itself so a later config change cannot silently change this release.
       - name: Assert build output shape
         run: |
           set -euo pipefail
           test -f dist/index.html
           test -f dist/config.json
+          node -e 'const config = require("./dist/config.json"); if (config.mode !== "local" || config.demo !== true) { console.error("Production demo config must have mode=local and demo=true"); process.exit(1); }'
 
       # Search-indexing policy is an explicit, reversible operator choice.
       # Written AFTER the build on purpose: Vite copies public/ into dist/, so
