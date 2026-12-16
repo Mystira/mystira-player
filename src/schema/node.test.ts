@@ -81,6 +81,23 @@ describe('node validation', () => {
     expect(NodeSchema.safeParse({ ...inspect, interaction: { ...inspect.interaction, document: { ...inspect.interaction.document, parts: [{ id: 'x', role: 'unsupported', text: 'x' }, ...parts.slice(1)] } } }).success).toBe(false);
   });
 
+  it('accepts authored pattern, keypad, and count practice without exposing answers on checks', () => {
+    const scene = { ...base, type: 'scene', accessiblePrompt: 'Listen, then choose', task: { text: 'Choose' } };
+    const pattern = { type: 'pattern', steps: ['a', 'b', 'c'].map((id) => ({ id, label: id })), demo: ['a', 'b', 'a'], local: { order: ['a', 'b', 'a'] } };
+    const keypad = { type: 'keypad', maxLength: 3, local: { value: '123' } };
+    const targets = ['one', 'two'].map((id, index) => ({ id, label: id, region: { shape: 'rect', x: index * .5, y: 0, w: .3, h: .3 } }));
+    const count = { type: 'count', targets, local: { found: ['one'] } };
+    for (const interaction of [pattern, keypad, count]) {
+      expect(NodeSchema.safeParse({ ...scene, interaction }).success).toBe(true);
+      expect(createNodeValidator([]).safeParse({ ...scene, interaction }).success).toBe(false);
+      expect(NodeSchema.safeParse({ ...base, interaction }).success).toBe(false);
+    }
+    expect(NodeSchema.safeParse({ ...scene, interaction: { ...pattern, demo: ['a', 'missing', 'c'] } }).success).toBe(false);
+    expect(NodeSchema.safeParse({ ...scene, interaction: { ...keypad, local: { value: '1234' } } }).success).toBe(false);
+    expect(NodeSchema.safeParse({ ...scene, interaction: { ...count, targets: [targets[0], targets[0]] } }).success).toBe(false);
+    expect(NodeSchema.safeParse({ ...scene, interaction: { ...count, targets: [{ ...targets[0], region: { shape: 'rect', x: .9, y: 0, w: .3, h: .3 } }, targets[1]] } }).success).toBe(false);
+  });
+
   it('round trips generated continue nodes without changing their runtime shape', () => {
     for (let seed = 0; seed < 24; seed += 1) {
       const authored = {

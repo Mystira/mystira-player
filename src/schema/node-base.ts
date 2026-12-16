@@ -46,7 +46,7 @@ export const SceneBaseSchema = z.object({
   characters: z.array(NodeCharacterSchema).max(32),
   speakers: z.array(z.object({ id: z.string(), name: z.string(), avatarUrl: MediaUrlSchema.optional(), colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/), voice: z.object({ pitch: z.number(), rate: z.number() }).optional() })).max(128),
   lines: z.array(z.object({ speakerId: z.union([z.string(), z.literal('narrator')]), text: z.string(), audioUrl: MediaUrlSchema.optional(), wordTimings: z.array(z.object({ word: z.string(), startMs: z.number(), endMs: z.number() })).max(4_096).optional() })).max(256),
-  task: NarrationSchema.optional(), overlays: z.array(OverlaySchema).max(128),
+  task: NarrationSchema.optional(), accessiblePrompt: z.string().trim().min(1).optional(), overlays: z.array(OverlaySchema).max(128),
   feedback: NodeFeedbackSchema.optional(),
   music: z.object({ profile: z.string() }).optional(), exitAllowed: z.boolean().optional(), rationale: z.object({ differs: z.boolean(), text: z.string() }).optional(), slot: z.string().optional(), autoAdvance: z.boolean().optional(),
 });
