@@ -110,6 +110,16 @@ function addShotInvariants(node: Node, ctx: z.RefinementCtx): void {
     if (flagged && (new Set(flagged).size !== flagged.length || flagged.some((id) => !ids.includes(id)))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction', 'local', 'flagged'], message: 'Practice flags must identify unique document parts' });
     if (flagged && flagged.length < (node.interaction.minMarks ?? 1)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction', 'local', 'flagged'], message: 'Practice flags must meet the minimum marks' });
   }
+  if (node.interaction.type === 'pattern') {
+    const ids = node.interaction.steps.map((step) => step.id);
+    if (new Set(ids).size !== ids.length || node.interaction.demo.some((id) => !ids.includes(id))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction'], message: 'Pattern IDs must identify visible pads' });
+    if (node.interaction.local && (node.interaction.local.order.length !== node.interaction.demo.length || node.interaction.local.order.some((id) => !ids.includes(id)))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction', 'local'], message: 'Practice pattern must identify visible pads' });
+  }
+  if (node.interaction.type === 'keypad' && node.interaction.local && node.interaction.local.value.length > node.interaction.maxLength) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction', 'local'], message: 'Practice code exceeds keypad limit' });
+  if (node.interaction.type === 'count') {
+    const ids = node.interaction.targets.map((target) => target.id);
+    if (new Set(ids).size !== ids.length || node.interaction.local && (new Set(node.interaction.local.found).size !== node.interaction.local.found.length || node.interaction.local.found.some((id) => !ids.includes(id)))) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction'], message: 'Count IDs must identify unique visible targets' });
+  }
   if (node.type !== 'check') return;
   if ('local' in node.interaction && node.interaction.local !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction', 'local'], message: 'Check nodes must not carry a local answer block' });
   if (node.interaction.type === 'hotspots' && node.interaction.spots.some((spot) => spot.reveal !== undefined)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['interaction', 'spots'], message: 'Check nodes must not carry reveal content' });

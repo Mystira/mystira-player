@@ -14,6 +14,9 @@ import { layoutHotspots } from './hotspotLayout';
 import { pictureBox } from './pictureBox';
 import { SequenceView } from './SequenceView';
 import { InspectView } from './InspectView';
+import { PatternView } from './PatternView';
+import { KeypadView } from './KeypadView';
+import { CountView } from './CountView';
 import { comparedLanguages, LanguageExplorer, type LanguagePair, type SecondLanguage } from './LanguageExplorer';
 import { ReadalongText, wordsFromLineTimings } from './ReadalongText';
 import { WordTools } from './WordTools';
@@ -895,6 +898,66 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
     void answer(value, wrongTries);
   }, [step, answer, wrongTries, stopMedia, playReaction]);
 
+  const submitPattern = useCallback((stepIds: string[]) => {
+    if (!step || step.node.interaction.type !== 'pattern' || busyRef.current) return;
+    stopMedia();
+    const value: Answer = { kind: 'pattern', stepIds };
+    const mode = interactionMode(step.node);
+    if (mode === 'check') { setSelected(value); setFeedback('Pattern selected. Confirm when ready.'); return; }
+    const local = step.node.interaction.local;
+    if (mode === 'practice' && local && !stepIds.every((id, index) => id === local.order[index])) {
+      const count = wrongTries + 1;
+      setWrongTries(count);
+      setFeedback(practiceFeedback(local, '', count).message.text);
+      setWrongMotion(true);
+      playReaction(220);
+      window.setTimeout(() => setWrongMotion(false), 350);
+      return;
+    }
+    setFeedback(undefined);
+    void answer(value, wrongTries);
+  }, [step, answer, wrongTries, stopMedia, playReaction]);
+
+  const submitKeypad = useCallback((digits: string) => {
+    if (!step || step.node.interaction.type !== 'keypad' || busyRef.current) return;
+    stopMedia();
+    const value: Answer = { kind: 'keypad', value: digits };
+    const mode = interactionMode(step.node);
+    if (mode === 'check') { setSelected(value); setFeedback('Code entered. Confirm when ready.'); return; }
+    const local = step.node.interaction.local;
+    if (mode === 'practice' && local && digits !== local.value) {
+      const count = wrongTries + 1;
+      setWrongTries(count);
+      setFeedback(practiceFeedback(local, '', count).message.text);
+      setWrongMotion(true);
+      playReaction(220);
+      window.setTimeout(() => setWrongMotion(false), 350);
+      return;
+    }
+    setFeedback(undefined);
+    void answer(value, wrongTries);
+  }, [step, answer, wrongTries, stopMedia, playReaction]);
+
+  const submitCount = useCallback((targetIds: string[]) => {
+    if (!step || step.node.interaction.type !== 'count' || busyRef.current) return;
+    stopMedia();
+    const value: Answer = { kind: 'count', targetIds };
+    const mode = interactionMode(step.node);
+    if (mode === 'check') { setSelected(value); setFeedback('Items selected. Confirm when ready.'); return; }
+    const local = step.node.interaction.local;
+    if (mode === 'practice' && local && (targetIds.length !== local.found.length || local.found.some((id) => !targetIds.includes(id)))) {
+      const count = wrongTries + 1;
+      setWrongTries(count);
+      setFeedback(practiceFeedback(local, '', count).message.text);
+      setWrongMotion(true);
+      playReaction(220);
+      window.setTimeout(() => setWrongMotion(false), 350);
+      return;
+    }
+    setFeedback(undefined);
+    void answer(value, wrongTries);
+  }, [step, answer, wrongTries, stopMedia, playReaction]);
+
   useEffect(() => {
     if (!step) return;
     const defaultOn = step.ageGroupId === '1-2' || step.ageGroupId === '3-5' || step.ageGroupId === '6-9';
@@ -942,6 +1005,8 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   const semanticSpotIds = new Set(node.interaction.type === 'hotspots' ? hotspotAsChoiceIds?.(node.id) ?? [] : []);
   const pictureSpots = node.interaction.type === 'hotspots' ? node.interaction.spots.filter((spot) => !semanticSpotIds.has(spot.id)) : [];
   const placedSpots = node.interaction.type === 'hotspots' && !narrow && tapBox ? layoutHotspots(pictureSpots, tapBox, minTarget) : undefined;
+  const countPlaced = node.interaction.type === 'count' && !narrow && !node.media.video && !pictureFailed && tapBox ? layoutHotspots(node.interaction.targets, tapBox, minTarget) : undefined;
+  const countPictureArea = countPlaced && tapBox && stageSize ? { left: `${tapBox.left / stageSize.width * 100}%`, top: `${tapBox.top / stageSize.height * 100}%`, width: `${tapBox.width / stageSize.width * 100}%`, height: `${tapBox.height / stageSize.height * 100}%` } : undefined;
   const hotspotList = narrow || (node.interaction.type === 'hotspots' && !!tapBox && tapBox.width > 0 && !placedSpots) || (!!staged && (hotspotsHold || pictureReplaced));
   const hotspotStyle = (spot: { id: string; region: Region }): CSSProperties => {
     const placed = placedSpots?.find((item) => item.id === spot.id);
@@ -986,7 +1051,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   // The task prompt always sits below the stage, never over the picture (Yolandi, 2 December, screen-size rule 3).
   const prompt = promptText && <div className={styles.task}>
     <span className={styles.taskLead}>{afrikaans ? 'Jou beurt' : 'Your turn'}</span>
-    <div className={styles.taskMain}><div><p className={styles.taskText}>{promptSpeaker && <strong>{promptSpeaker.name}: </strong>}{promptText}</p></div>{promptAudio && !muted && <button className={styles.taskReplay} type="button" onClick={playInstruction} aria-label={afrikaans ? 'Speel instruksie weer' : 'Replay instruction'}><span aria-hidden="true">↻</span><span>{afrikaans ? 'Speel instruksie weer' : 'Replay instruction'}</span></button>}</div>
+    <div className={styles.taskMain}><div><p className={styles.taskText}>{promptSpeaker && <strong>{promptSpeaker.name}: </strong>}<span aria-hidden={!!node.accessiblePrompt}>{promptText}</span>{node.accessiblePrompt && <span className={styles.visuallyHidden}>{node.accessiblePrompt}</span>}</p></div>{promptAudio && !muted && <button className={styles.taskReplay} type="button" onClick={playInstruction} aria-label={afrikaans ? 'Speel instruksie weer' : 'Replay instruction'}><span aria-hidden="true">↻</span><span>{afrikaans ? 'Speel instruksie weer' : 'Replay instruction'}</span></button>}</div>
     {idleHintVisible && approvedHintText && <p className={styles.idleHint} role="status"><strong>{afrikaans ? 'Wenk:' : 'Hint:'}</strong> {approvedHintText}</p>}
     {availableTaskLanguages.length > 0 && <div className={styles.taskLanguage}><label><span aria-hidden="true">🌐</span> {afrikaans ? 'Tweede taal' : 'Second language'} <select value={availableTaskLanguages.includes(taskLanguage as TaskLanguage) ? taskLanguage : 'none'} onChange={(event) => setTaskLanguage(event.target.value as TaskLanguage | 'none')}><option value="none">{afrikaans ? 'Geen' : 'None'}</option>{availableTaskLanguages.map((language) => <option key={language} value={language}>{taskLanguageNames[language]}</option>)}</select></label>{translatedTask && <p><small>Demo translation · review pending</small><span lang={taskLanguage}>{translatedTask}</span></p>}</div>}
   </div>;
@@ -1070,6 +1135,9 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
     {node.interaction.type === 'hotspots' && !hotspotAsChoices?.(node.id) && !held && hotspotList && answerable && <div data-answer-group="" className={`${styles.choices} ${styles.mobileHotspotChoices} ${wrongMotion ? styles.wrongMotion : ''}`} role="group" aria-label={afrikaans ? 'Kies ’n voorwerp' : 'Choose an object'}>{node.interaction.spots.map((spot) => <button key={spot.id} data-spot={spot.id} type="button" className={reveal && node.interaction.type === 'hotspots' && node.interaction.local?.correctId === spot.id ? styles.revealed : ''} aria-pressed={selected?.kind === 'hotspot' && selected.hotspotId === spot.id} disabled={busy} onClick={() => choose({ kind: 'hotspot', hotspotId: spot.id })}>{spot.label}</button>)}</div>}
     {node.interaction.type === 'sequence' && answerable && <div data-answer-group="" tabIndex={-1} className={wrongMotion ? styles.wrongMotion : undefined}><SequenceView key={`${step.sessionId}:${node.id}:${step.version}`} items={node.interaction.items} disabled={busy} revealId={sequenceRevealId} onEdit={() => { stopMedia(); setSelected(undefined); setFeedback(undefined); setSequenceRevealId(undefined); }} onDone={submitSequence} /></div>}
     {node.interaction.type === 'inspect' && answerable && <div data-answer-group="" tabIndex={-1} className={wrongMotion ? styles.wrongMotion : undefined}><InspectView key={`${step.sessionId}:${node.id}:${step.version}`} document={node.interaction.document} minMarks={node.interaction.minMarks ?? 1} disabled={busy} revealIds={inspectRevealIds} onEdit={() => { stopMedia(); setSelected(undefined); setFeedback(undefined); setInspectRevealIds([]); }} onDone={submitInspect} /></div>}
+    {node.interaction.type === 'pattern' && answerable && <div data-answer-group="" tabIndex={-1} className={wrongMotion ? styles.wrongMotion : undefined}><PatternView key={`${step.sessionId}:${node.id}:${step.version}`} steps={node.interaction.steps} demo={node.interaction.demo} disabled={busy} onEdit={() => { stopMedia(); setSelected(undefined); setFeedback(undefined); }} onDone={submitPattern} /></div>}
+    {node.interaction.type === 'keypad' && answerable && <div data-answer-group="" tabIndex={-1} className={wrongMotion ? styles.wrongMotion : undefined}><KeypadView key={`${step.sessionId}:${node.id}:${step.version}`} maxLength={node.interaction.maxLength} reference={node.interaction.reference} disabled={busy} onEdit={() => { stopMedia(); setSelected(undefined); setFeedback(undefined); }} onDone={submitKeypad} /></div>}
+    {node.interaction.type === 'count' && answerable && <div data-answer-group="" tabIndex={-1} className={wrongMotion ? styles.wrongMotion : undefined}><CountView key={`${step.sessionId}:${node.id}:${step.version}`} targets={node.interaction.targets} stage={stageElement} pictureArea={countPictureArea} placements={countPlaced} disabled={busy} onEdit={() => { stopMedia(); setSelected(undefined); setFeedback(undefined); }} onDone={submitCount} /></div>}
     {answerable && sequenceRevealId && node.interaction.type === 'sequence' && <p role="status" className={styles.feedback}>Look at {node.interaction.items.find((item) => item.id === sequenceRevealId)?.label} and try that position again.</p>}
     {answerable && inspectRevealIds.length > 0 && node.interaction.type === 'inspect' && <p role="status" className={styles.feedback}>Look again at {inspectRevealIds.map((id) => inspectParts.find((part) => part.id === id)?.text).join(', ')}.</p>}
     {answerable && feedback && <p role="status" className={styles.feedback}>{feedback}</p>}
@@ -1083,7 +1151,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
         : node.type === 'check' ? answerable ? <button className={styles.next} data-answer-next="" type="button" disabled={busy || !selected} onClick={() => { if (selected) void answer(selected); }}>That's my answer</button> : null
           : node.interaction.type === 'continue' ? answerable ? <button className={styles.next} data-answer-next="" type="button" disabled={busy} onClick={() => void answer({ kind: 'continue' })}>{afrikaans ? 'Volgende' : 'Next'}</button> : null
             : node.interaction.type === 'roll' && node.interaction.state === 'resolved' ? answerable ? <button ref={rollContinue} className={styles.next} data-answer-next="" type="button" disabled={busy} onClick={() => void answer({ kind: 'continue' })}>Continue adventure</button> : null
-              : node.interaction.type !== 'roll' && node.interaction.type !== 'choices' && node.interaction.type !== 'hotspots' && node.interaction.type !== 'sequence' && node.interaction.type !== 'inspect' ? <p role="status">This interaction is not available in the core preview yet.</p> : null}
+              : node.interaction.type !== 'roll' && node.interaction.type !== 'choices' && node.interaction.type !== 'hotspots' && node.interaction.type !== 'sequence' && node.interaction.type !== 'inspect' && node.interaction.type !== 'pattern' && node.interaction.type !== 'keypad' && node.interaction.type !== 'count' ? <p role="status">This interaction is not available in the core preview yet.</p> : null}
     </div>}
     {notesEnabled && (isDemoMode || grownUpAuthorized) && node.rationale && <aside className={styles.notes}><h2>Grown-up note</h2><p>{node.title}</p><p>{node.rationale.differs ? 'Different for each child' : 'Same for every child'}</p><p>{node.rationale.text}</p></aside>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
