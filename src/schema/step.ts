@@ -8,8 +8,11 @@ import type { Step } from '../engine/types';
  * five are what the Player has always rendered; the next two are the Host feedback contract (requirement 13); `stage.shots@1`
  * (staged shots, `media.shots`) is reported since its gates passed: shared media URLs (#86) and browser and axe checks (#88).
  */
+/** The single loaded picture is the sole coordinate plane; this is stricter than generic stage hotspots. */
+export const PICTURE_BOX_HOTSPOTS = 'hotspots.picture-box@1' as const;
+
 // Frozen at runtime as well as typed readonly: it is the single source of what this Player supports, and no caller can widen it.
-export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1'] as const);
+export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', PICTURE_BOX_HOTSPOTS] as const);
 export type Capability = `${string}@${number}`;
 
 const CapabilitySchema = z.string().regex(/^[a-z][a-z0-9.-]*@[1-9][0-9]*$/, 'Capabilities are named <name>@<major>');
@@ -109,6 +112,22 @@ export function checkStep(raw: unknown, supported: readonly string[] = PLAYER_CA
   if (undeclared.length) return { ok: false, reason: 'invalid', sceneId, message: `Step uses ${undeclared.join(', ')} without listing it in presentation.requires` };
   const node = NodeSchema.safeParse(shell.data.node);
   if (!node.success) return { ok: false, reason: 'invalid', sceneId, message: issues(node.error) };
+  if (requires.includes(PICTURE_BOX_HOTSPOTS)) {
+    const { media, interaction, ...scene } = node.data;
+    if (scene.type !== 'scene' && scene.type !== 'check') {
+      return { ok: false, reason: 'invalid', sceneId, message: 'Picture-box hotspots require a scene or check.' };
+    }
+    if (interaction.type !== 'hotspots' || interaction.local || interaction.spots.some((spot) => spot.region.shape !== 'rect' || spot.reveal)) {
+      return { ok: false, reason: 'invalid', sceneId, message: 'Picture-box hotspots require named rectangles judged by the host, without replacement images.' };
+    }
+    if (!media.imageUrl || !media.alt?.trim() || media.video || media.shots || media.layers?.length
+      || scene.characters.length || scene.overlays.length || scene.autoAdvance) {
+      return { ok: false, reason: 'invalid', sceneId, message: 'Picture-box hotspots require one static picture with alt text and no automatic advance.' };
+    }
+    if (scene.accessiblePrompt && !(scene.type === 'check' ? scene.question?.text : scene.task?.text)?.trim()) {
+      return { ok: false, reason: 'invalid', sceneId, message: 'An accessible picture-box prompt requires a displayed instruction.' };
+    }
+  }
   const { presentation, ...rest } = shell.data;
   return { ok: true, step: { ...rest, node: node.data as Node, ...(presentation ? { presentation } : {}) } as Step };
 }
