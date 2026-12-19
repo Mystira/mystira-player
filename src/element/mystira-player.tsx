@@ -15,6 +15,7 @@ const elementCss = `
 :host([theme="mystira-bright"]) { --mp-bg:#fff7d9; --mp-surface:#fff; --mp-text:#262044; --mp-muted:#51486f; --mp-accent:#7032a0; --mp-read-text:#fff; --mp-read-bg:#7032a0; --mp-overlay:#fff; --mp-glow:0 2px 14px #7032a033; }
 *,*::before,*::after { box-sizing:border-box; }
 [part="player"] { min-height:100%; height:100%; }
+[part="player"][data-host-text-size] { overflow-wrap:anywhere; }
 [part="end-cta"] { display:none; }
 :host([data-complete]) [part="end-cta"] { display:block; }
 ${playerCss.replace(/min-height:100vh/g, 'min-height:100%')}
@@ -34,7 +35,7 @@ function secondLanguageAttribute(value: string | null): SecondLanguage | undefin
 const CAPABILITY_SNAPSHOT: readonly string[] = Object.freeze([...PLAYER_CAPABILITIES]);
 
 export class MystiraPlayerElement extends HTMLElement {
-  static observedAttributes = ['theme', 'music', 'locale', 'notes', 'second-language'];
+  static observedAttributes = ['theme', 'music', 'locale', 'notes', 'second-language', 'text-size'];
   /** Readable before an element exists or is connected. */
   static get capabilities(): readonly string[] { return CAPABILITY_SNAPSHOT; }
 
@@ -91,7 +92,21 @@ export class MystiraPlayerElement extends HTMLElement {
     this.removeAttribute('data-complete');
   }
 
-  attributeChangedCallback(): void { this.renderPlayer(); }
+  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {
+    if (name === 'text-size') {
+      // Match the App's integer reading-size choices, preserving the browser's root font scale.
+      // Update only shadow-local CSS: React's focused controls and session state stay untouched.
+      if (value !== null && /^1[3-9]$/.test(value)) {
+        this.mount?.style.setProperty('--mp-host-text-size', Number(value) / 16 + 'rem');
+        this.mount?.setAttribute('data-host-text-size', '');
+      } else {
+        this.mount?.style.removeProperty('--mp-host-text-size');
+        this.mount?.removeAttribute('data-host-text-size');
+      }
+      return;
+    }
+    this.renderPlayer();
+  }
 
   start(request: StartSessionRequest): void {
     if (!this.hostEngine) throw new Error('Assign an Engine before calling start.');

@@ -76,6 +76,8 @@ player.addEventListener('mp-ready', ({ detail }) => detail.capabilities);   // t
 
 The four built-in themes are `manor`, `mystira-light`, `mystira-dark` and `mystira-bright`. The host can override `--mp-bg`, `--mp-surface`, `--mp-text`, `--mp-muted`, `--mp-accent`, `--mp-overlay`, `--mp-radius` and `--mp-glow` on the element. Size the element in host CSS. The player does not change the host URL or install global event listeners.
 
+Use the optional `text-size` attribute to pass the host's reading size to story text and standard controls inside the Player. Values are integer strings from `"13"` to `"19"`, matching the Mystira App's settings. They are pixel equivalents at a 16px root font size and scale in rem, so browser font size and zoom still apply. Removing the attribute or setting any other value restores the Player's original `1.1rem` base. Updating the attribute preserves focus and does not restart playback or change the session. It does not set the page, fixed title styling, artwork dimensions, or minimum tap targets.
+
 For the legacy Blazor story bridge and host-owned roll protocol, see [Blazor interop](./blazor-interop.md). Roll is an opt-in host capability; the bundled local demo does not author or resolve rolls.
 
 ## Read to Me narration
