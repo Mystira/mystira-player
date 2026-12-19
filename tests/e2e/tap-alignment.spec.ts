@@ -157,7 +157,12 @@ test('tagged picture-box waits for the exact picture and preserves keyboard focu
   expect(Math.abs(actual.y - expected.y)).toBeLessThanOrEqual(1);
   expect(Math.abs(actual.width - expected.w)).toBeLessThanOrEqual(1);
   expect(Math.abs(actual.height - expected.h)).toBeLessThanOrEqual(1);
-  expect(near(await pixel(page, actual.x + actual.width / 2, actual.y + actual.height / 2), MARKER)).toBe(true);
+  // Focus intentionally paints an opaque-ish focus surface over A. Hit-test A on the marker, and sample
+  // the painted marker under unfocused B instead of treating that focus surface as transparent.
+  const hit = await page.evaluate(([x, y]) => document.querySelector('mystira-player')!.shadowRoot!.elementFromPoint(x!, y!)?.closest('button')?.getAttribute('aria-label'), [actual.x + actual.width / 2, actual.y + actual.height / 2]);
+  expect(hit).toBe('Spot A');
+  const other = (await tapLayer.getByRole('button', { name: 'Spot B' }).boundingBox())!;
+  expect(near(await pixel(page, other.x + other.width / 2, other.y + other.height / 2), MARKER)).toBe(true);
 
   await page.setViewportSize({ width: 390, height: 750 });
   await expect(listButton).toBeFocused();
