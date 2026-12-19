@@ -150,7 +150,7 @@
 .immersive .speaker img { width:3.6rem; height:3.6rem; border:2px solid var(--mp-accent); background:#fff; }
 .immersive .speaker strong { overflow-wrap:anywhere; }
 .immersive .lineControls { grid-column:2; justify-content:flex-end; }
-.immersive .task,.immersive .choices,.immersive .sequence,.immersive .inspect,.immersive .pattern,.immersive .keypad,.immersive .count,.immersive .banner,.immersive .feedback,.immersive .actions,.immersive .audioTools,.immersive .notes { box-sizing:border-box; width:96%; max-width:none; margin-left:auto; margin-right:auto; }
+.immersive :is(.task, .choices, .sequence, .inspect, .pattern, .keypad, .count, .banner, .feedback, .actions, .audioTools, .notes) { box-sizing:border-box; width:96%; max-width:none; margin-left:auto; margin-right:auto; }
 .immersive .task { position:relative; z-index:5; margin-top:.75rem; margin-bottom:0; padding:.8rem 1.25rem; border-radius:1rem; background:color-mix(in srgb,var(--mp-surface) 94%,transparent); box-shadow:0 6px 24px #0008; }
 .immersive .taskReplay { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; flex:none; min-width:var(--mp-min-target,48px); min-height:var(--mp-min-target,48px); padding:.4rem .7rem; font-size:.9rem; }
 .immersive .sceneFrame > .choices { position:relative; z-index:5; width:min(90%,880px); justify-content:center; margin-top:.75rem; margin-bottom:.75rem; }
