@@ -27,8 +27,8 @@ function hostPage(plateUrl: string, exactPictureBox = false): string {
   const step = {
     sessionId: 's', version: 'v1', ageGroupId: '10-12', players: [],
     ...(exactPictureBox ? { presentation: { requires: ['hotspots.picture-box@1'] } } : {}),
-    node: { type: 'scene', id: 'probe', title: 'Tap alignment', media: { imageUrl: plateUrl, alt: 'A synthetic plate' }, characters: [], speakers: [], lines: [], overlays: [], interaction: { type: 'hotspots', spots },
-      ...(exactPictureBox ? { task: { text: 'Choose a marked shape.' }, accessiblePrompt: 'Choose one of the three named spots.' } : {}),
+    node: { type: 'scene', id: 'probe', title: 'Tap alignment', media: { imageUrl: plateUrl, alt: 'A synthetic plate' }, characters: [], speakers: [], lines: [], overlays: [], interaction: { type: 'hotspots', spots: exactPictureBox ? spots.filter(({ region }) => region.shape === 'rect') : spots },
+      ...(exactPictureBox ? { task: { text: 'Choose a marked shape.' }, accessiblePrompt: 'Choose one of the two named spots.' } : {}),
     },
   };
   const json = JSON.stringify(step).replace(/</g, '\\u003c');
@@ -144,7 +144,7 @@ test('tagged picture-box waits for the exact picture and preserves keyboard focu
   const listButton = list.getByRole('button', { name: 'Spot A' });
   const tapLayer = player.locator('[data-tap-layer]');
   await expect(listButton).toBeVisible();
-  await expect(player.getByText('Choose one of the three named spots.')).toBeAttached();
+  await expect(player.getByText('Choose one of the two named spots.')).toBeAttached();
   await expect(tapLayer).toHaveCount(0);
   await listButton.focus();
   releaseImage();
