@@ -23,16 +23,19 @@ function plateSvg(width: number, height: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><rect width="${width}" height="${height}" fill="rgb(${BACKGROUND})"/>${marks}</svg>`;
 }
 
-function hostPage(plateUrl: string, exactPictureBox = false): string {
+const SHARED_CLUE = 'Which spot is nearest the top-left corner? Spot A is above and left of Spot B.';
+const CONSEQUENCE = 'The panel swings open.';
+
+function hostPage(plateUrl: string, exactPictureBox = false, verifyAnswer = false): string {
   const step = {
     sessionId: 's', version: 'v1', ageGroupId: '10-12', players: [],
     ...(exactPictureBox ? { presentation: { requires: ['hotspots.picture-box@1'] } } : {}),
-    node: { type: 'scene', id: 'probe', title: 'Tap alignment', media: { imageUrl: plateUrl, alt: 'A synthetic plate' }, characters: [], speakers: [], lines: [], overlays: [], interaction: { type: 'hotspots', spots: exactPictureBox ? spots.filter(({ region }) => region.shape === 'rect') : spots },
-      ...(exactPictureBox ? { task: { text: 'Choose a marked shape.' }, accessiblePrompt: 'Choose one of the two named spots.' } : {}),
+    node: { type: 'scene', id: 'probe', title: 'Tap alignment', media: { imageUrl: plateUrl, alt: verifyAnswer ? 'A panel: Spot A is above and left of Spot B.' : 'A synthetic plate' }, characters: [], speakers: [], lines: [], overlays: [], interaction: { type: 'hotspots', spots: exactPictureBox ? spots.filter(({ region }) => region.shape === 'rect') : spots },
+      ...(exactPictureBox ? { task: { text: verifyAnswer ? SHARED_CLUE : 'Choose a marked shape.' }, accessiblePrompt: verifyAnswer ? SHARED_CLUE : 'Choose one of the two named spots.' } : {}),
     },
   };
   const json = JSON.stringify(step).replace(/</g, '\\u003c');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tap alignment</title></head><body><main><mystira-player theme="mystira-light" music="host" locale="en" notes="off"></mystira-player></main><script type="application/json" id="step">${json}</script><script type="module">import '/mystira-player.js'; const step = JSON.parse(document.getElementById('step').textContent); const player = document.querySelector('mystira-player'); player.engine = { startSession: async () => step, resumeSession: async () => step, respond: async () => step }; player.start({ activityId: 'synthetic', players: [] });</script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tap alignment</title></head><body><main><mystira-player theme="mystira-light" music="host" locale="en" notes="off"></mystira-player></main><script type="application/json" id="step">${json}</script><script type="module">import '/mystira-player.js'; const step = JSON.parse(document.getElementById('step').textContent); const player = document.querySelector('mystira-player'); player.engine = { startSession: async () => step, resumeSession: async () => step, respond: async (id, submission) => { if (!${verifyAnswer}) return step; (window.answers ??= []).push({ id, answer: submission.answer }); if (submission.answer.kind !== 'hotspot' || submission.answer.hotspotId !== 'a') throw new Error('Expected target a'); return { sessionId: step.sessionId, version: 'v2', ageGroupId: step.ageGroupId, players: [], node: { id: 'consequence', type: 'scene', title: 'Result', media: {}, characters: [], speakers: [], lines: [], overlays: [], task: { text: ${JSON.stringify(CONSEQUENCE)} }, interaction: { type: 'continue' } } }; } }; player.start({ activityId: 'synthetic', players: [] });</script></body></html>`;
 }
 
 /** The RGB of one screen pixel, from a 1x1 PNG screenshot. Any PNG filter gives the raw value for a lone pixel. */
@@ -181,3 +184,43 @@ test('tagged picture-box keeps named choices without painting targets on a faile
   await expect(player.locator('[data-tap-layer]')).toHaveCount(0);
   await expect(player.getByRole('group', { name: 'Choose an object' }).getByRole('button', { name: 'Spot A' })).toBeVisible();
 });
+
+for (const imageLoads of [true, false]) {
+  test(`tagged picture and named-list choices submit the same answer and consequence (${imageLoads ? 'picture' : 'failed image'})`, async ({ page }) => {
+    await page.clock.install();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const plateUrl = '/__e2e__/clue-panel.svg';
+    await page.route(`**${plateUrl}`, (route) => imageLoads
+      ? route.fulfill({ contentType: 'image/svg+xml', body: plateSvg(900, 1200) })
+      : route.fulfill({ status: 404 }));
+    await page.route(`**${HOST_URL}`, (route) => route.fulfill({ contentType: 'text/html', body: hostPage(plateUrl, true, true) }));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(HOST_URL);
+
+    const player = page.locator('mystira-player');
+    const plane = imageLoads ? player.locator('[data-tap-layer]') : player.getByRole('group', { name: 'Choose an object' });
+    const answer = plane.getByRole('button', { name: 'Spot A', exact: true });
+    const answers = () => page.evaluate(() => (window as unknown as { answers?: unknown[] }).answers ?? []);
+    await expect(answer).toBeVisible();
+    await expect(plane.getByRole('button', { name: 'Spot B', exact: true })).toBeVisible();
+    await expect(player.getByText(SHARED_CLUE, { exact: true }).first()).toBeVisible();
+    await expect(player.getByText(SHARED_CLUE, { exact: true })).toHaveCount(2);
+    if (!imageLoads) {
+      await expect(player.locator('[data-tap-layer]')).toHaveCount(0);
+      await expect(player.getByRole('img', { name: 'A panel: Spot A is above and left of Spot B.' })).toBeVisible();
+    }
+
+    await page.clock.fastForward(60_000);
+    await expect(answer).toBeEnabled();
+    expect(await answers()).toEqual([]);
+    await expect(player.getByText(CONSEQUENCE)).toHaveCount(0);
+
+    if (imageLoads) await answer.click();
+    else await answer.press('Enter');
+    await expect(player.getByText(CONSEQUENCE, { exact: true })).toBeVisible();
+    await expect(answer).toHaveCount(0);
+    await page.clock.fastForward(60_000);
+    expect(await answers()).toEqual([{ id: 's', answer: { kind: 'hotspot', hotspotId: 'a' } }]);
+    await expect(player.getByText(CONSEQUENCE, { exact: true })).toBeVisible();
+  });
+}
