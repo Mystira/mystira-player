@@ -23,10 +23,13 @@ function plateSvg(width: number, height: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><rect width="${width}" height="${height}" fill="rgb(${BACKGROUND})"/>${marks}</svg>`;
 }
 
-function hostPage(plateUrl: string): string {
+function hostPage(plateUrl: string, exactPictureBox = false): string {
   const step = {
     sessionId: 's', version: 'v1', ageGroupId: '10-12', players: [],
-    node: { type: 'scene', id: 'probe', title: 'Tap alignment', media: { imageUrl: plateUrl, alt: 'A synthetic plate' }, characters: [], speakers: [], lines: [], overlays: [], interaction: { type: 'hotspots', spots } },
+    ...(exactPictureBox ? { presentation: { requires: ['hotspots.picture-box@1'] } } : {}),
+    node: { type: 'scene', id: 'probe', title: 'Tap alignment', media: { imageUrl: plateUrl, alt: 'A synthetic plate' }, characters: [], speakers: [], lines: [], overlays: [], interaction: { type: 'hotspots', spots },
+      ...(exactPictureBox ? { task: { text: 'Choose a marked shape.' }, accessiblePrompt: 'Choose one of the three named spots.' } : {}),
+    },
   };
   const json = JSON.stringify(step).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tap alignment</title></head><body><main><mystira-player theme="mystira-light" music="host" locale="en" notes="off"></mystira-player></main><script type="application/json" id="step">${json}</script><script type="module">import '/mystira-player.js'; const step = JSON.parse(document.getElementById('step').textContent); const player = document.querySelector('mystira-player'); player.engine = { startSession: async () => step, resumeSession: async () => step, respond: async () => step }; player.start({ activityId: 'synthetic', players: [] });</script></body></html>`;
@@ -122,3 +125,54 @@ for (const viewport of viewports) {
     });
   }
 }
+
+test('tagged picture-box waits for the exact picture and preserves keyboard focus as geometry changes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const plateUrl = '/__e2e__/strict-portrait.svg';
+  let releaseImage!: () => void;
+  const gate = new Promise<void>((resolve) => { releaseImage = resolve; });
+  await page.route(`**${plateUrl}`, async (route) => {
+    await gate;
+    await route.fulfill({ contentType: 'image/svg+xml', body: plateSvg(900, 1200) });
+  });
+  await page.route(`**${HOST_URL}`, (route) => route.fulfill({ contentType: 'text/html', body: hostPage(plateUrl, true) }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(HOST_URL, { waitUntil: 'domcontentloaded' });
+
+  const player = page.locator('mystira-player');
+  const list = player.getByRole('group', { name: 'Choose an object' });
+  const listButton = list.getByRole('button', { name: 'Spot A' });
+  const tapLayer = player.locator('[data-tap-layer]');
+  await expect(listButton).toBeVisible();
+  await expect(player.getByText('Choose one of the three named spots.')).toBeAttached();
+  await expect(tapLayer).toHaveCount(0);
+  await listButton.focus();
+  releaseImage();
+
+  const tap = tapLayer.getByRole('button', { name: 'Spot A' });
+  await expect(tap).toBeFocused();
+  const actual = (await tap.boundingBox())!;
+  const expected = expectedBox(await painted(page), spots[0]);
+  expect(Math.abs(actual.x - expected.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(actual.y - expected.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(actual.width - expected.w)).toBeLessThanOrEqual(1);
+  expect(Math.abs(actual.height - expected.h)).toBeLessThanOrEqual(1);
+  expect(near(await pixel(page, actual.x + actual.width / 2, actual.y + actual.height / 2), MARKER)).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 750 });
+  await expect(listButton).toBeFocused();
+  await expect(tapLayer).toHaveCount(0);
+});
+
+test('tagged picture-box keeps named choices without painting targets on a failed image', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const plateUrl = '/__e2e__/failed-picture-box.svg';
+  await page.route(`**${plateUrl}`, (route) => route.fulfill({ status: 404 }));
+  await page.route(`**${HOST_URL}`, (route) => route.fulfill({ contentType: 'text/html', body: hostPage(plateUrl, true) }));
+  await page.goto(HOST_URL);
+
+  const player = page.locator('mystira-player');
+  await expect(player.locator('[role="img"][aria-label="A synthetic plate"]')).toBeVisible();
+  await expect(player.locator('[data-tap-layer]')).toHaveCount(0);
+  await expect(player.getByRole('group', { name: 'Choose an object' }).getByRole('button', { name: 'Spot A' })).toBeVisible();
+});
