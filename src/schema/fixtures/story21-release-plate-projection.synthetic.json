@@ -1,0 +1,58 @@
+{
+  "kind": "Synthetic host-projected Story 2.1 picture-choice Step",
+  "step": {
+    "sessionId": "synthetic-session",
+    "version": "teach_a:1",
+    "ageGroupId": "6-9",
+    "players": [],
+    "node": {
+      "id": "teach_a",
+      "type": "scene",
+      "media": {
+        "imageUrl": "/synthetic/lesson-scoped/plate-a",
+        "alt": "Illustrated door and handle"
+      },
+      "characters": [],
+      "overlays": [],
+      "speakers": [],
+      "lines": [
+        {
+          "speakerId": "narrator",
+          "text": "Look closely."
+        }
+      ],
+      "interaction": {
+        "type": "hotspots",
+        "spots": [
+          {
+            "id": "door",
+            "label": "Door",
+            "region": {
+              "shape": "rect",
+              "x": 0.1,
+              "y": 0.2,
+              "w": 0.3,
+              "h": 0.4
+            }
+          },
+          {
+            "id": "handle",
+            "label": "Handle",
+            "region": {
+              "shape": "rect",
+              "x": 0.5,
+              "y": 0.3,
+              "w": 0.1,
+              "h": 0.2
+            }
+          }
+        ]
+      }
+    },
+    "presentation": {
+      "requires": [
+        "hotspots.picture-box@1"
+      ]
+    }
+  }
+}
