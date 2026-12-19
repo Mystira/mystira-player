@@ -2,7 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSS
 import type { NarrationState } from '../voice/narrationMachine';
 import { planSceneAudio, type SceneAudioPlan } from '../voice/audioPlan';
 import { ForegroundArbiter, narrationControl, type ForegroundSource, type SourceControl } from '../voice/foregroundAudio';
-import { checkStep } from '../schema/step';
+import { checkStep, PICTURE_BOX_HOTSPOTS } from '../schema/step';
 import { releaseMedia } from '../voice/releaseMedia';
 import { EngineError, type Answer, type Engine, type StartSessionRequest, type Step } from '../engine/types';
 import styles from './Player.module.css';
@@ -213,7 +213,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   const [heldReady, setHeldReady] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   // The loaded stage picture's own pixel size, keyed by its URL, so tap targets can follow the letterboxed picture.
-  const [plate, setPlate] = useState<{ src: string; width: number; height: number }>();
+  const [plate, setPlate] = useState<{ src: string; visit: string; width: number; height: number }>();
   // The scene video failed to load or play: it is replaced by the scene picture and a notice, and never tried again.
   const [videoFailed, setVideoFailed] = useState(false);
   // The reveal line's clip was blocked (NotAllowedError): Play tries it again, once per activation.
@@ -542,6 +542,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   const focusDeferred = useRef(false);
   // The spot the child focused in the placeholder list while the tap layer waited for the picture.
   const heldListFocus = useRef<string | undefined>(undefined);
+  const pictureChoiceFocus = useRef<{ visit: string; id: string } | undefined>(undefined);
   const cutRef = useRef({ visit: '', index: 0 });
   // Re-arms the line-bound cuts once the new visit's line index has been reset (the reset effect above runs first).
   useEffect(() => { setShotState((current) => (current && !current.armed ? { ...current, armed: true } : current)); }, [visit]);
@@ -589,6 +590,17 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
       .map((selector) => own.querySelector<HTMLElement>(selector)).find((element) => element);
     target?.focus();
   });
+
+  useEffect(() => {
+    const prior = pictureChoiceFocus.current;
+    if (!prior || prior.visit !== visit) return;
+    const root = stageElement.current?.getRootNode() as (ParentNode & DocumentOrShadowRoot) | undefined;
+    const own = stageElement.current?.closest('section');
+    if (!root || !own || !focusIsFree(root)) return;
+    // If resizing or loading replaced a named button, retain that choice, not its old screen position.
+    [...own.querySelectorAll<HTMLButtonElement>('button[data-spot]:not(:disabled)')]
+      .find((button) => button.getAttribute('data-spot') === prior.id)?.focus();
+  }, [visit, stageSize, plate, imageFailed, narrow]);
 
   useEffect(() => {
     if (step?.node.interaction.type === 'roll' && step.node.interaction.state === 'resolved') rollContinue.current?.focus();
@@ -1007,7 +1019,12 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   const placedSpots = node.interaction.type === 'hotspots' && !narrow && tapBox ? layoutHotspots(pictureSpots, tapBox, minTarget) : undefined;
   const countPlaced = node.interaction.type === 'count' && !narrow && !node.media.video && !pictureFailed && tapBox ? layoutHotspots(node.interaction.targets, tapBox, minTarget) : undefined;
   const countPictureArea = countPlaced && tapBox && stageSize ? { left: `${tapBox.left / stageSize.width * 100}%`, top: `${tapBox.top / stageSize.height * 100}%`, width: `${tapBox.width / stageSize.width * 100}%`, height: `${tapBox.height / stageSize.height * 100}%` } : undefined;
-  const hotspotList = narrow || (node.interaction.type === 'hotspots' && !!tapBox && tapBox.width > 0 && !placedSpots) || (!!staged && (hotspotsHold || pictureReplaced));
+  const exactPictureBox = step.presentation?.requires.includes(PICTURE_BOX_HOTSPOTS) === true;
+  const unmeasuredExactPicture = exactPictureBox && (!plateSize || plateSize.visit !== visit
+    || !(plateSize.width > 0 && plateSize.height > 0)
+    || !stageSize || !(stageSize.width > 0 && stageSize.height > 0) || pictureFailed);
+  // The tagged interaction must never use the full-stage fallback as its coordinate plane.
+  const hotspotList = unmeasuredExactPicture || narrow || (node.interaction.type === 'hotspots' && !!tapBox && tapBox.width > 0 && !placedSpots) || (!!staged && (hotspotsHold || pictureReplaced));
   const hotspotStyle = (spot: { id: string; region: Region }): CSSProperties => {
     const placed = placedSpots?.find((item) => item.id === spot.id);
     if (placed) return { left: `${placed.left * 100}%`, top: `${placed.top * 100}%`, width: `${placed.width * 100}%`, height: `${placed.height * 100}%`, ...(spot.region.shape === 'circle' ? { borderRadius: '50%' } : {}) };
@@ -1080,8 +1097,14 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
     heldListFocus.current = spot;
     if (focusDeferred.current) { focusAfterCut.current = false; focusDeferred.current = false; }
   };
+  const trackPictureChoiceFocus = (event: SyntheticEvent) => {
+    releaseDeferredFocus(event);
+    if (!exactPictureBox) return;
+    const id = (event.target as HTMLElement).closest?.('button[data-spot]')?.getAttribute('data-spot');
+    pictureChoiceFocus.current = id ? { visit, id } : undefined;
+  };
   const answerText = answerFeedback ? `${answerFeedback}${wrongTries % 2 === 0 ? '\u200B' : ''}` : undefined;
-  return <section className={`${styles.player} ${young ? styles.young : ''} ${immersive ? styles.immersive : ''}`} aria-label="Story player" style={{ ...(inheritTheme ? {} : themeStyle(theme)), '--mp-min-target': `${minTarget}px` } as CSSProperties} onPointerDownCapture={() => { markGesture(); markActivity(); }} onKeyDownCapture={() => { markGesture(); markActivity(); }} onFocusCapture={releaseDeferredFocus}>
+  return <section className={`${styles.player} ${young ? styles.young : ''} ${immersive ? styles.immersive : ''}`} aria-label="Story player" style={{ ...(inheritTheme ? {} : themeStyle(theme)), '--mp-min-target': `${minTarget}px` } as CSSProperties} onPointerDownCapture={() => { markGesture(); markActivity(); }} onKeyDownCapture={() => { markGesture(); markActivity(); }} onFocusCapture={trackPictureChoiceFocus}>
     <header className={styles.header}>
       <p className={styles.kicker}>Mystira · The Manor</p>
       <h1>{node.title ?? 'Story scene'}</h1>
@@ -1091,7 +1114,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
     <div className={styles.stageWrap}>
     <div ref={attachStage} className={`${styles.stage} ${slotGuide ? styles.slotGuide : ''}`} key={`${node.id}:${step.version}`} onClick={(event) => { if (node.interaction.type === 'hotspots' && !hotspotAsChoices?.(node.id) && !held && !hotspotList && answerable && !hotspotsHold && !(event.target as HTMLElement).closest('button, [data-feedback-plate]')) { setAnswerFeedback(undefined); setFeedback(afrikaans ? 'Niks hier nie.' : 'Nothing here'); } }}>
       {node.media.video && !held?.image && !videoFailed ? <video ref={attachVideo} src={node.media.video.url} poster={node.media.video.posterUrl} controls playsInline preload="metadata" muted={muted} onError={onVideoError} onPlay={onVideoPlay} onPause={onVideoPause} onEnded={() => { onVideoEnded(); if (node.media.video?.onEnd === 'advance' && node.interaction.type === 'continue') void answer({ kind: 'continue' }); }} />
-        : shownSrc && !pictureFailed ? <img key={JSON.stringify(['picture', staged?.id ?? null])} className={styles.media} src={shownSrc} alt={held?.image?.alt ?? (staged ? (pictureReplaced ? node.media.alt ?? staged.alt : staged.alt) : node.media.alt) ?? ''} onError={() => (staged && !pictureReplaced && !held?.image ? markShotFailed(JSON.stringify(['picture', node.id, step.version, staged.id])) : setImageFailed(true))} onLoad={(event) => { const image = event.currentTarget; const src = image.getAttribute('src') ?? ''; setPlate((current) => current?.src === src && current.width === image.naturalWidth && current.height === image.naturalHeight ? current : { src, width: image.naturalWidth, height: image.naturalHeight }); }} />
+        : shownSrc && !pictureFailed ? <img key={JSON.stringify(['picture', staged?.id ?? null, exactPictureBox ? visit : null])} className={styles.media} src={shownSrc} alt={held?.image?.alt ?? (staged ? (pictureReplaced ? node.media.alt ?? staged.alt : staged.alt) : node.media.alt) ?? ''} onError={() => (staged && !pictureReplaced && !held?.image ? markShotFailed(JSON.stringify(['picture', node.id, step.version, staged.id])) : setImageFailed(true))} onLoad={(event) => { const image = event.currentTarget; const src = image.getAttribute('src') ?? ''; setPlate((current) => current?.src === src && current.visit === visit && current.width === image.naturalWidth && current.height === image.naturalHeight ? current : { src, visit, width: image.naturalWidth, height: image.naturalHeight }); }} />
           : <div className={styles.mediaFallback} role="img" aria-label={staged && !held?.image ? staged.alt : imageFailed ? held?.image?.alt ?? node.media.alt ?? 'Scene image unavailable' : 'Scene artwork'}>✦</div>}
       {(!node.media.video || videoFailed) && !held?.image && (staged ? staged.layers.filter((layer) => !failedShots.has(JSON.stringify(['layer', node.id, step.version, staged.id, layer.id]))) : node.media.layers)?.map((layer) => <img key={JSON.stringify(['layer', staged?.id ?? null, layer.id])} className={`${styles.stageLayer} ${layer.overlay ? styles.stageOverlay : ''}`} src={layer.imageUrl} alt={layer.alt} onError={staged ? () => markShotFailed(JSON.stringify(['layer', node.id, step.version, staged.id, layer.id])) : undefined} style={{ left: `${layer.left}%`, bottom: `${layer.bottom}%`, width: `${layer.width}%`, height: layer.height ? `${layer.height}%` : undefined }} />)}
       {characters.map((character) => <button className={`${styles.character} ${styles[character.position]} ${reaction === character.id ? styles.reaction : ''}`} key={JSON.stringify(['cast', staged?.id ?? null, character.id])} type="button" disabled={!character.reactions?.length} aria-label={`${character.alt}${character.reactions?.length ? ', react' : ''}`} onClick={() => { setReaction(character.id); playReaction(); if (reactionTimer.current) clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(undefined), 450); }}><img src={character.imageUrl} alt="" /></button>)}
