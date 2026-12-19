@@ -106,7 +106,7 @@
 .patternPads button,.countTargets button { flex:1 1 8rem; }
 .keypadDigits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; max-width:22rem; }
 .keypadDigits button:last-child { grid-column:2; }
-.keypad p,.count p { margin:.2rem 0; }
+p.answerPanelText { margin:.2rem 0; }
 .player .countSpot { position:absolute; z-index:3; box-sizing:border-box; min-width:var(--mp-min-target,48px); min-height:var(--mp-min-target,48px); padding:0; border:3px solid var(--mp-accent); border-radius:.65rem; background:color-mix(in srgb,var(--mp-accent) 22%,transparent); box-shadow:0 0 0 2px #0008; }
 .player .countSpot[aria-pressed="true"] { background:color-mix(in srgb,var(--mp-accent) 65%,transparent); }
 .hotspot { position:absolute; z-index:2; display:grid; place-items:center; overflow:visible; border-color:transparent!important; background:transparent!important; color:transparent!important; padding:.2rem!important; font-size:clamp(.7rem,1.5vw,1rem)!important; }
