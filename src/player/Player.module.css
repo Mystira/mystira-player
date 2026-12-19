@@ -1,4 +1,4 @@
-.player { color:var(--mp-text); background:var(--mp-bg); min-height:100vh; padding:clamp(1rem,3vw,2rem); display:grid; align-content:start; gap:1rem; font-size:1.1rem; }
+.player { color:var(--mp-text); background:var(--mp-bg); min-height:100vh; padding:clamp(1rem,3vw,2rem); display:grid; align-content:start; gap:1rem; font-size:var(--mp-host-text-size,1.1rem); }
 .player button { min-width:var(--mp-min-target,48px); min-height:var(--mp-min-target,48px); border:2px solid var(--mp-accent); border-radius:1rem; background:var(--mp-surface); color:var(--mp-text); font:inherit; font-weight:700; padding:.5rem 1rem; cursor:pointer; }
 .player button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
 .player button:disabled { opacity:.55; cursor:default; }
