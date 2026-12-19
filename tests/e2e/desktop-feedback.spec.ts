@@ -32,7 +32,10 @@ test('sequence progress is announced but not shown on screen', async ({ page }) 
   await open(page);
   await page.getByRole('button', { name: 'Sequence', exact: true }).click();
   await start(page).click();
-  const first = page.getByRole('list', { name: 'Remaining items' }).getByRole('button').first();
+  const sequence = page.getByRole('group', { name: 'Put the items in order' });
+  await expect(sequence).toHaveCSS('box-sizing', 'border-box');
+  await expect(sequence).toHaveCSS('max-width', 'none');
+  const first = sequence.getByRole('list', { name: 'Remaining items' }).getByRole('button').first();
   await first.click();
   const status = page.getByRole('status').filter({ hasText: 'placed at position 1' });
   await expect(status).toHaveCount(1);
