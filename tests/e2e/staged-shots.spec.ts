@@ -6,8 +6,8 @@ import { shotsStep } from '../../src/schema/fixtures/staged-shots.fixture';
 // One case stands in for an older embedded Player: it removes stage.shots@1 from the exact capability list in the
 // served, built JS response only. No repository source or production artifact is modified.
 const HOST_URL = '/__e2e__/staged-shots.html';
-const CAPABILITIES = '["stage.picture@1", "stage.layers@1", "stage.cast@1", "stage.hotspots@1", "audio.clips@1", "feedback.lines@1", "speakers.bound@1", "stage.shots@1"]';
-const OLDER_PLAYER_CAPABILITIES = CAPABILITIES.replace(', "stage.shots@1"]', ']');
+// Anchor on the ordered capability prefix, not the whole generated array or its whitespace.
+const SHOTS_IN_CAPABILITY_LIST = /(\[\s*["']stage\.picture@1["']\s*,\s*["']stage\.layers@1["']\s*,\s*["']stage\.cast@1["']\s*,\s*["']stage\.hotspots@1["']\s*,\s*["']audio\.clips@1["']\s*,\s*["']feedback\.lines@1["']\s*,\s*["']speakers\.bound@1["'])\s*,\s*["']stage\.shots@1["'](?=\s*[,\]])/g;
 const player = (page: Page) => page.locator('mystira-player');
 const copy = () => {
   const step = structuredClone(shotsStep);
@@ -49,9 +49,9 @@ async function open(page: Page, step: unknown, olderPlayer = false, failImages: 
     await page.route('**/mystira-player.js', async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      const occurrences = body.split(CAPABILITIES).length - 1;
+      const occurrences = [...body.matchAll(SHOTS_IN_CAPABILITY_LIST)].length;
       if (occurrences !== 1) throw new Error(`Older-Player capability list expected one exact bundle literal, found ${occurrences}`);
-      await route.fulfill({ response, body: body.replace(CAPABILITIES, OLDER_PLAYER_CAPABILITIES) });
+      await route.fulfill({ response, body: body.replace(SHOTS_IN_CAPABILITY_LIST, '$1') });
     });
   }
   await page.goto(HOST_URL);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import storyRelease from './fixtures/story21-release-plate-projection.synthetic.json';
-import { checkStep } from './step';
+import { checkStep, PICTURE_BOX_HOTSPOTS, PLAYER_CAPABILITIES } from './step';
 
 // Independent Player-native picture fixture. This is not a transformed Story Release,
 // and passing it must not be read as support for the Story projector's stricter capability.
@@ -29,15 +29,45 @@ const nativePicture = () => ({
 });
 
 describe('Story 2.1 picture-choice handoff', () => {
-  it('rejects the exact tagged Story plate snapshot on the current capability set', () => {
-    // Do not remove or alias the Host requirement or inject a pretend capability.
-    // Reconcile both contracts and prove the embedded route before changing this expectation.
-    expect(checkStep(storyRelease.step)).toMatchObject({
+  it('rejects the exact tagged Story plate snapshot on an older Player', () => {
+    const olderPlayer = PLAYER_CAPABILITIES.filter((name) => name !== PICTURE_BOX_HOTSPOTS);
+    expect(checkStep(storyRelease.step, olderPlayer)).toMatchObject({
       ok: false,
       reason: 'unsupported',
       sceneId: 'teach_a',
       missing: ['hotspots.picture-box@1'],
     });
+  });
+
+  it('accepts the exact tagged snapshot without suppressing the requirement, alt, or labels', () => {
+    expect(checkStep(storyRelease.step)).toMatchObject({
+      ok: true,
+      step: {
+        presentation: { requires: [PICTURE_BOX_HOTSPOTS] },
+        node: { media: storyRelease.step.node.media, interaction: storyRelease.step.node.interaction },
+      },
+    });
+  });
+
+  it('rejects a missing picture, blank alt, staged shot, and automatic advance under the tag', () => {
+    const step = storyRelease.step;
+    for (const node of [
+      { ...step.node, media: { alt: 'No picture' } },
+      { ...step.node, media: { ...step.node.media, alt: ' ' } },
+      { ...step.node, media: { ...step.node.media, shots: [{ id: 'replacement', imageUrl: '/synthetic/replacement.png', alt: 'Replacement' }] } },
+      { ...step.node, autoAdvance: true },
+    ]) {
+      expect(checkStep({ ...step, node })).toMatchObject({ ok: false, reason: 'invalid' });
+    }
+  });
+
+  it('keeps a separate accessible prompt when a displayed instruction accompanies it', () => {
+    const step = storyRelease.step;
+    const instruction = { ...step.node, task: { text: 'Choose an object.' }, accessiblePrompt: 'Use the named choices.' };
+    expect(checkStep({ ...step, node: instruction })).toMatchObject({
+      ok: true, step: { node: { accessiblePrompt: 'Use the named choices.' } },
+    });
+    expect(checkStep({ ...step, node: { ...instruction, task: undefined } })).toMatchObject({ ok: false, reason: 'invalid' });
   });
 
   it('preserves image alt, named targets, and picture-relative regions for a native Player Step', () => {
