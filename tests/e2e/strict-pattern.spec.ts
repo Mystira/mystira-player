@@ -9,7 +9,7 @@ for (const input of ['pointer', 'keyboard', 'touch'] as const) {
   test.describe(input, () => {
     test.use({ viewport: { width: input === 'pointer' ? 1440 : 360, height: 800 }, hasTouch: input === 'touch' });
 
-    for (const capability of ['interactions.pattern@1', 'interactions.pattern@2', 'interactions.inspect@1'] as const) {
+    for (const capability of ['interactions.pattern@1', 'interactions.pattern@2', 'interactions.unimplemented@1'] as const) {
       test('strict Blazor Pattern: ' + capability, async ({ page }) => {
         const step = { sessionId: 'synthetic-pattern', version: 'v1', ageGroupId: '6-9', players: [],
           presentation: { requires: [capability] },
