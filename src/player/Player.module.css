@@ -201,3 +201,8 @@ p.answerPanelText { margin:.2rem 0; }
 @media (prefers-reduced-motion:reduce) { .dialogue .seekWord.readingWord { transition:none; animation:none; } }
 .dialogue .seekWord:hover:not(.readingWord) { text-decoration:underline dotted; text-underline-offset:.15em; }
 .dialogue .seekWord:focus-visible { outline-offset:2px; }
+
+/* Decorative plate sprite never intercepts the visible/focusable Player controls. */
+.motionRevealPlane { position: absolute; overflow: hidden; pointer-events: none; }
+.motionRevealPiece { position: absolute; object-fit: contain; transition-property: transform; transition-timing-function: ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .motionRevealPiece { transition: none; } }

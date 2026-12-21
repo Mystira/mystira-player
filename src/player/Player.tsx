@@ -525,6 +525,22 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   // while rendering (shots.ts); a node without shots gives `undefined` and renders as it always has.
   // JSON-encoded, so no session, node or version text can make two different visits look alike.
   const visit = step ? JSON.stringify([step.sessionId, step.node.id, step.version]) : '';
+  const motionInteraction = step?.node.interaction;
+  const motion = motionInteraction?.type === 'hotspots' && motionInteraction.local
+    ? motionInteraction.spots.find(spot => spot.id === motionInteraction.local?.correctId)?.reveal?.motion : undefined;
+  const moving = !!motion && !!held?.spot;
+  const [motionCompletedVisit, setMotionCompletedVisit] = useState<string>();
+  const waitForMotion = moving && motionCompletedVisit !== visit;
+  useEffect(() => {
+    if (!moving || !motion) { setMotionCompletedVisit(undefined); return; }
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const complete = () => setMotionCompletedVisit(visit);
+    const change = () => { if (preference.matches) complete(); };
+    if (preference.matches) { complete(); return; }
+    const timer = window.setTimeout(complete, motion.durationMs);
+    preference.addEventListener('change', change);
+    return () => { clearTimeout(timer); preference.removeEventListener('change', change); };
+  }, [motion, moving, visit]);
   const stagedShots = step?.node.media.shots;
   const nextShotState = reconcileShots(shotState, { shots: stagedShots, sessionId: step?.sessionId ?? '', nodeId: step?.node.id ?? '', version: step?.version ?? '', hasFeedback: step?.node.feedback !== undefined, lineIndex });
   if (nextShotState !== shotState) setShotState(nextShotState);
@@ -1085,7 +1101,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   // under the stage at every size, so the picture and its tap targets stay in view. One live region for the whole choice
   // or tap scene holds it: the wrong-answer line while the child can answer, then the right answer's reveal.
   const answerRegion = node.interaction.type === 'choices' || node.interaction.type === 'hotspots';
-  const heldReveal = held?.spot;
+  const heldReveal = waitForMotion ? undefined : held?.spot;
   // A repeated message on the next try must still be a change to be announced, so every second try carries a
   // zero-width space. The first try is the plain text.
   const nextPicture = () => {
@@ -1118,6 +1134,14 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
         : shownSrc && !pictureFailed ? <img key={JSON.stringify(['picture', staged?.id ?? null, exactPictureBox ? visit : null])} className={styles.media} src={shownSrc} alt={held?.image?.alt ?? (staged ? (pictureReplaced ? node.media.alt ?? staged.alt : staged.alt) : node.media.alt) ?? ''} onError={() => (staged && !pictureReplaced && !held?.image ? markShotFailed(JSON.stringify(['picture', node.id, step.version, staged.id])) : setImageFailed(true))} onLoad={(event) => { const image = event.currentTarget; const src = image.getAttribute('src') ?? ''; setPlate((current) => current?.src === src && current.visit === visit && current.width === image.naturalWidth && current.height === image.naturalHeight ? current : { src, visit, width: image.naturalWidth, height: image.naturalHeight }); }} />
           : <div className={styles.mediaFallback} role="img" aria-label={staged && !held?.image ? staged.alt : imageFailed ? held?.image?.alt ?? node.media.alt ?? 'Scene image unavailable' : 'Scene artwork'}>✦</div>}
       {(!node.media.video || videoFailed) && !held?.image && (staged ? staged.layers.filter((layer) => !failedShots.has(JSON.stringify(['layer', node.id, step.version, staged.id, layer.id]))) : node.media.layers)?.map((layer) => <img key={JSON.stringify(['layer', staged?.id ?? null, layer.id])} className={`${styles.stageLayer} ${layer.overlay ? styles.stageOverlay : ''}`} src={layer.imageUrl} alt={layer.alt} onError={staged ? () => markShotFailed(JSON.stringify(['layer', node.id, step.version, staged.id, layer.id])) : undefined} style={{ left: `${layer.left}%`, bottom: `${layer.bottom}%`, width: `${layer.width}%`, height: layer.height ? `${layer.height}%` : undefined }} />)}
+      {motion && plateSize?.visit === visit && tapBox && stageSize && !pictureFailed && <div aria-hidden="true" className={styles.motionRevealPlane}
+        style={{ left: tapBox.left, top: tapBox.top, width: tapBox.width, height: tapBox.height }}>
+        <img data-motion-reveal="" alt="" src={motion.imageUrl} className={styles.motionRevealPiece}
+          style={{ left: `${motion.from.x * 100}%`, top: `${motion.from.y * 100}%`,
+            width: `${motion.width * 100}%`, height: `${motion.height * 100}%`,
+            transitionDuration: `${motion.durationMs}ms`,
+            transform: moving ? `translate(${(motion.to.x - motion.from.x) / motion.width * 100}%, ${(motion.to.y - motion.from.y) / motion.height * 100}%)` : undefined }} />
+      </div>}
       {characters.map((character) => <button className={`${styles.character} ${styles[character.position]} ${reaction === character.id ? styles.reaction : ''}`} key={JSON.stringify(['cast', staged?.id ?? null, character.id])} type="button" disabled={!character.reactions?.length} aria-label={`${character.alt}${character.reactions?.length ? ', react' : ''}`} onClick={() => { setReaction(character.id); playReaction(); if (reactionTimer.current) clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(undefined), 450); }}><img src={character.imageUrl} alt="" /></button>)}
       {node.interaction.type === 'roll' && answerable && <div className={`${styles.rollPanel} ${node.interaction.state === 'resolved' ? styles.rollResolved : ''}`} role="region" aria-label="Roll challenge" tabIndex={0} data-answer-group="">
         {node.interaction.state === 'ready' ? <><p>Time to test your luck!</p>{node.interaction.target && <p>Roll target <strong>{node.interaction.target}</strong> or higher</p>}<button type="button" disabled={busy} onClick={() => void answer({ kind: 'roll' })}>Roll</button></>
@@ -1171,7 +1195,7 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
     {node.type !== 'terminal' && <div className={styles.actions}>
       <button type="button" disabled={busy || !step.canGoBack} hidden={!step.canGoBack} onClick={() => void answer({ kind: 'back' })}><span aria-hidden="true">←</span> {afrikaans ? 'Terug' : 'Back'}</button>
       {node.type === 'result' ? startRequest && answerable && <button className={styles.next} data-answer-next="" type="button" disabled={busy} onClick={() => void playAgain()}>{afrikaans ? 'Speel weer' : 'Play again'}</button>
-        : held ? <button className={styles.next} type="button" disabled={busy || !heldReady} onClick={() => void answer(held.answer, wrongTries)}>{afrikaans ? 'Volgende' : 'Next'}</button>
+        : held ? <button className={styles.next} type="button" disabled={busy || !heldReady || waitForMotion} onClick={() => void answer(held.answer, wrongTries)}>{afrikaans ? 'Volgende' : 'Next'}</button>
         : node.type === 'check' ? answerable ? <button className={styles.next} data-answer-next="" type="button" disabled={busy || !selected} onClick={() => { if (selected) void answer(selected); }}>That's my answer</button> : null
           : node.interaction.type === 'continue' ? answerable ? <button className={styles.next} data-answer-next="" type="button" disabled={busy} onClick={() => void answer({ kind: 'continue' })}>{afrikaans ? 'Volgende' : 'Next'}</button> : null
             : node.interaction.type === 'roll' && node.interaction.state === 'resolved' ? answerable ? <button ref={rollContinue} className={styles.next} data-answer-next="" type="button" disabled={busy} onClick={() => void answer({ kind: 'continue' })}>Continue adventure</button> : null
