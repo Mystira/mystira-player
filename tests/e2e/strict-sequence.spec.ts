@@ -5,7 +5,7 @@ const steps = [{ id: 'b', label: 'Second' }, { id: 'a', label: 'First' }, { id: 
 const branch = { id: 'finished', type: 'terminal', title: 'The gate opens', interaction: { type: 'terminal' } };
 
 for (const width of [1440, 360]) {
-  for (const capability of ['interactions.sequence@1', 'interactions.inspect@1'] as const) {
+  for (const capability of ['interactions.sequence@1', 'interactions.unimplemented@1'] as const) {
     test(`strict Blazor check at ${width}px with ${capability}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       const step = { sessionId: 'synthetic-interop', version: 'v1', ageGroupId: '6-9', players: [],

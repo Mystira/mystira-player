@@ -7,7 +7,7 @@ for (const input of ['pointer', 'keyboard', 'touch'] as const) {
   test.describe(input, () => {
     test.use({ viewport: { width: input === 'pointer' ? 1440 : 360, height: 800 }, hasTouch: input === 'touch' });
 
-    for (const capability of ['interactions.keypad@1', 'interactions.keypad@2', 'interactions.inspect@1'] as const) {
+    for (const capability of ['interactions.keypad@1', 'interactions.keypad@2', 'interactions.unimplemented@1'] as const) {
       test('strict Blazor Keypad: ' + capability, async ({ page }) => {
         const step = { sessionId: 'synthetic-keypad', version: 'v1', ageGroupId: '6-9', players: [],
           presentation: { requires: [capability] },
