@@ -1,6 +1,6 @@
 import { createElement, createRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { Player, type NarrationEventDetail, type PlayerHandle } from '../player/Player';
+import { Player, type NarrationEventDetail, type PlayerHandle, type PlateImageResolver } from '../player/Player';
 import { createBilingualPresentationLookup, type LanguagePairLookup } from '../player/bilingualPresentation';
 import type { Answer, Engine, StartSessionRequest, Step } from '../engine/types';
 import { PLAYER_CAPABILITIES } from '../schema/step';
@@ -42,6 +42,7 @@ export class MystiraPlayerElement extends HTMLElement {
   private reactRoot?: Root;
   private mount?: HTMLDivElement;
   private hostEngine?: Engine;
+  private plateResolver?: PlateImageResolver;
   private startRequest?: StartSessionRequest;
   private resumeId?: string;
   private sessionKey = 0;
@@ -72,6 +73,9 @@ export class MystiraPlayerElement extends HTMLElement {
 
   get engine(): Engine | undefined { return this.hostEngine; }
   set engine(value: Engine | undefined) { this.hostEngine = value; this.renderPlayer(); }
+
+  /** Trusted host callback for picture-box plates. No resolver or Blob is accepted from Step JSON. */
+  set plateImageResolver(value: PlateImageResolver | undefined) { this.plateResolver = value; this.renderPlayer(); }
 
   get muted(): boolean { return this.isMuted; }
   set muted(value: boolean) { this.isMuted = Boolean(value); this.renderPlayer(); }
@@ -164,6 +168,7 @@ export class MystiraPlayerElement extends HTMLElement {
     this.reactRoot.render(createElement(Player, {
       key: this.sessionKey,
       engine: this.hostEngine,
+      resolvePlateImage: this.plateResolver,
       ...(this.startRequest ? { startRequest: this.startRequest } : { resumeSessionId: this.resumeId }),
       notesEnabled: this.getAttribute('notes') === 'on',
       grownUpAuthorized: this.getAttribute('notes') === 'on',
