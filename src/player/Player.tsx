@@ -1024,7 +1024,8 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
     || !(plateSize.width > 0 && plateSize.height > 0)
     || !stageSize || !(stageSize.width > 0 && stageSize.height > 0) || pictureFailed);
   // The tagged interaction must never use the full-stage fallback as its coordinate plane.
-  const hotspotList = unmeasuredExactPicture || narrow || (node.interaction.type === 'hotspots' && !!tapBox && tapBox.width > 0 && !placedSpots) || (!!staged && (hotspotsHold || pictureReplaced));
+  const plateUnavailable = !node.media.video && (!shownSrc || pictureFailed);
+  const hotspotList = unmeasuredExactPicture || narrow || plateUnavailable || (node.interaction.type === 'hotspots' && !!tapBox && tapBox.width > 0 && !placedSpots) || (!!staged && (hotspotsHold || pictureReplaced));
   const hotspotStyle = (spot: { id: string; region: Region }): CSSProperties => {
     const placed = placedSpots?.find((item) => item.id === spot.id);
     if (placed) return { left: `${placed.left * 100}%`, top: `${placed.top * 100}%`, width: `${placed.width * 100}%`, height: `${placed.height * 100}%`, ...(spot.region.shape === 'circle' ? { borderRadius: '50%' } : {}) };
