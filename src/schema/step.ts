@@ -12,7 +12,7 @@ import type { Step } from '../engine/types';
 export const PICTURE_BOX_HOTSPOTS = 'hotspots.picture-box@1' as const;
 
 // Frozen at runtime as well as typed readonly: it is the single source of what this Player supports, and no caller can widen it.
-export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', PICTURE_BOX_HOTSPOTS] as const);
+export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', 'interactions.sequence@1', PICTURE_BOX_HOTSPOTS] as const);
 export type Capability = `${string}@${number}`;
 
 const CapabilitySchema = z.string().regex(/^[a-z][a-z0-9.-]*@[1-9][0-9]*$/, 'Capabilities are named <name>@<major>');

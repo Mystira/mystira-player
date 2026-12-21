@@ -61,6 +61,26 @@ describe('BlazorInteropEngine', () => {
     expect(invokeMethodAsync).toHaveBeenCalledTimes(1);
   });
 
+  it('accepts only the declared Sequence capability and keeps exact checked answer authority', async () => {
+    const sequence = { ...step,
+      presentation: { requires: ['interactions.sequence@1'] },
+      node: { ...step.node, type: 'check', question: { text: 'Order these' }, attempt: 1, scored: true,
+        interaction: { type: 'sequence', items: [{ id: 'b', label: 'Second' }, { id: 'a', label: 'First' }, { id: 'c', label: 'Third' }] } } };
+    const invokeMethodAsync = vi.fn().mockResolvedValue({ step: sequence });
+    const engine = new BlazorInteropEngine({ invokeMethodAsync });
+    expect(await engine.resumeSession('session-1')).toMatchObject(sequence);
+    const submission = { answerRequestId: 'order-request', nodeId: 'sniff', version: '2',
+      answer: { kind: 'sequence' as const, itemIds: ['a', 'b', 'c'] } };
+    expect(await engine.respond('session-1', submission)).toMatchObject(sequence);
+    expect(invokeMethodAsync).toHaveBeenCalledTimes(2);
+    expect(invokeMethodAsync).toHaveBeenLastCalledWith('PlayerRespond', 'session-1', submission);
+    invokeMethodAsync.mockResolvedValue({ step: { ...sequence, presentation: { requires: ['interactions.sequence@2'] } } });
+    await expect(engine.resumeSession('session-1')).rejects.toMatchObject({
+      kind: 'unsupported', message: 'Unsupported capability: interactions.sequence@2',
+    });
+  });
+
+
   it('contains .NET exceptions without exposing host data', async () => {
     const engine = new BlazorInteropEngine({ invokeMethodAsync: vi.fn().mockRejectedValue(new Error('private server detail')) });
     await expect(engine.resumeSession('session-1')).rejects.toEqual(new EngineError('server', 'The story host could not complete this action.'));
