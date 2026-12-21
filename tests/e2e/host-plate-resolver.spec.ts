@@ -52,6 +52,7 @@ for (const kind of ['hotspots', 'count'] as const) {
     await expect(target).toHaveCount(0);
     await page.evaluate(() => { Reflect.deleteProperty(window, 'allow'); Reflect.get(window, 'reopen')(); });
     await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, 'allow'))).toBe('function');
+    expect(await page.evaluate(() => Reflect.get(window, 'aborted'))).toBe(true);
     await page.evaluate(() => Reflect.get(window, 'allow')());
     const img = player.getByRole('img', { name: 'Two leaves on a page' });
     await expect(img).toBeVisible();
