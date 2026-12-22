@@ -12,7 +12,7 @@ import type { Step } from '../engine/types';
 export const PICTURE_BOX_HOTSPOTS = 'hotspots.picture-box@1' as const;
 
 // Frozen at runtime as well as typed readonly: it is the single source of what this Player supports, and no caller can widen it.
-export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', 'interactions.sequence@1', 'interactions.pattern@1', 'interactions.keypad@1', 'interactions.inspect@1', PICTURE_BOX_HOTSPOTS] as const);
+export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', 'interactions.sequence@1', 'interactions.pattern@1', 'interactions.keypad@1', 'interactions.inspect@1', 'interactions.count@1', PICTURE_BOX_HOTSPOTS] as const);
 export type Capability = `${string}@${number}`;
 
 const CapabilitySchema = z.string().regex(/^[a-z][a-z0-9.-]*@[1-9][0-9]*$/, 'Capabilities are named <name>@<major>');
@@ -112,13 +112,21 @@ export function checkStep(raw: unknown, supported: readonly string[] = PLAYER_CA
   if (undeclared.length) return { ok: false, reason: 'invalid', sceneId, message: `Step uses ${undeclared.join(', ')} without listing it in presentation.requires` };
   const node = NodeSchema.safeParse(shell.data.node);
   if (!node.success) return { ok: false, reason: 'invalid', sceneId, message: issues(node.error) };
+  if (requires.includes('interactions.count@1')
+    && (node.data.interaction.type !== 'count' || !requires.includes(PICTURE_BOX_HOTSPOTS))) {
+    return { ok: false, reason: 'invalid', sceneId, message: 'Strict Count requires both Count and picture-box capabilities.' };
+  }
   if (requires.includes(PICTURE_BOX_HOTSPOTS)) {
     const { media, interaction, ...scene } = node.data;
     if (scene.type !== 'scene' && scene.type !== 'check') {
       return { ok: false, reason: 'invalid', sceneId, message: 'Picture-box hotspots require a scene or check.' };
     }
-    if (interaction.type !== 'hotspots' || interaction.local || interaction.spots.some((spot) => spot.region.shape !== 'rect' || spot.reveal)) {
-      return { ok: false, reason: 'invalid', sceneId, message: 'Picture-box hotspots require named rectangles judged by the host, without replacement images.' };
+    const hostHotspots = interaction.type === 'hotspots' && !interaction.local
+      && interaction.spots.every((spot) => spot.region.shape === 'rect' && !spot.reveal);
+    const hostCount = interaction.type === 'count' && requires.includes('interactions.count@1') && !interaction.local
+      && interaction.targets.every((target) => target.region.shape === 'rect');
+    if (!hostHotspots && !hostCount) {
+      return { ok: false, reason: 'invalid', sceneId, message: 'Picture-box interactions require host-judged named rectangles without replacement images.' };
     }
     if (!media.imageUrl || !media.alt?.trim() || media.video || media.shots || media.layers?.length
       || scene.characters.length || scene.overlays.length || scene.autoAdvance) {

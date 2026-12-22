@@ -41,11 +41,18 @@ function focusIsFree(root: ParentNode & DocumentOrShadowRoot): boolean {
 }
 
 /** What a Host can call on a mounted Player. */
+export type PlateImageResolver = (request: {
+  locator: string;
+  sessionId: string;
+  signal: AbortSignal;
+}) => Promise<Blob | null>;
+
 export type PlayerHandle = { pauseNarration: () => void };
 /** The `mp-narration` detail. State only: no text, URL, timing, language or answer. */
 export type NarrationEventDetail = { sessionId: string; nodeId: string; state: NarrationState };
 type Props = {
   engine: Engine;
+  resolvePlateImage?: PlateImageResolver;
   startRequest?: StartSessionRequest;
   resumeSessionId?: string;
   notesEnabled?: boolean;
@@ -123,7 +130,7 @@ function sceneAudioPlan(node: Step['node']): SceneAudioPlan {
   });
 }
 
-export function Player({ engine, startRequest, resumeSessionId, notesEnabled = false, isDemoMode = false, grownUpAuthorized = false, onStep, onAnswer, onError, onNarration, ref, theme = manorTheme, inheritTheme = false, muted = false, initialGesture = false, slotGuide = false, immersive = false, hotspotAsChoices, hotspotAsChoiceIds, locale = 'en', languagePair, taskTranslation, idleHint, secondLanguage }: Props) {
+export function Player({ engine, startRequest, resumeSessionId, notesEnabled = false, isDemoMode = false, grownUpAuthorized = false, onStep, onAnswer, onError, onNarration, ref, theme = manorTheme, inheritTheme = false, muted = false, initialGesture = false, slotGuide = false, immersive = false, hotspotAsChoices, hotspotAsChoiceIds, locale = 'en', languagePair, taskTranslation, idleHint, secondLanguage, resolvePlateImage }: Props) {
   const afrikaans = locale === 'af';
   const onStepRef = useRef(onStep);
   onStepRef.current = onStep;
@@ -525,6 +532,32 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   // while rendering (shots.ts); a node without shots gives `undefined` and renders as it always has.
   // JSON-encoded, so no session, node or version text can make two different visits look alike.
   const visit = step ? JSON.stringify([step.sessionId, step.node.id, step.version]) : '';
+  const guardedLocator = resolvePlateImage && step?.presentation?.requires.includes(PICTURE_BOX_HOTSPOTS)
+    ? step.node.media.imageUrl : undefined;
+  const guardedSession = guardedLocator ? step?.sessionId : undefined;
+  const [resolvedPlate, setResolvedPlate] = useState<{
+    resolver: PlateImageResolver; visit: string; locator: string; src?: string;
+  }>();
+  useEffect(() => {
+    if (!resolvePlateImage || !guardedLocator || !guardedSession) return;
+    const abort = new AbortController();
+    let src: string | undefined;
+    const key = { resolver: resolvePlateImage, visit, locator: guardedLocator };
+    void Promise.resolve().then(() => abort.signal.aborted ? null : resolvePlateImage({
+      locator: guardedLocator, sessionId: guardedSession, signal: abort.signal,
+    })).then((image) => {
+      if (abort.signal.aborted) return;
+      if (image instanceof Blob && (image.type === 'image/png' || image.type === 'image/jpeg')
+        && image.size > 0 && image.size <= 8 * 1024 * 1024) src = URL.createObjectURL(image);
+      setResolvedPlate({ ...key, src });
+    }).catch(() => { if (!abort.signal.aborted) setResolvedPlate(key); });
+    return () => {
+      abort.abort();
+      if (src) URL.revokeObjectURL(src);
+    };
+  }, [resolvePlateImage, guardedLocator, guardedSession, visit]);
+  const currentResolvedPlate = resolvedPlate && resolvedPlate.visit === visit && resolvedPlate.locator === guardedLocator
+    && resolvedPlate.resolver === resolvePlateImage ? resolvedPlate : undefined;
   const stagedShots = step?.node.media.shots;
   const nextShotState = reconcileShots(shotState, { shots: stagedShots, sessionId: step?.sessionId ?? '', nodeId: step?.node.id ?? '', version: step?.version ?? '', hasFeedback: step?.node.feedback !== undefined, lineIndex });
   if (nextShotState !== shotState) setShotState(nextShotState);
@@ -1007,22 +1040,24 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   // Tap regions are fractions of the plate, so they are laid out and placed in the box where the picture is painted.
   // A plate of other proportions than the stage is letterboxed, and the stage box would misplace them (pictureBox.ts).
   const staged = staged0;
-  const answerable = !staged || shotIndex === lastShot;
-  const shownSrc = staged ? held?.image?.imageUrl ?? (pictureReplaced ? node.media.imageUrl : staged.imageUrl) : held?.image?.imageUrl ?? node.media.imageUrl;
+  const guardedReady = !guardedLocator || (!!currentResolvedPlate?.src && plate && plate.visit === visit
+    && plate.src === currentResolvedPlate.src && plate.width > 0 && plate.height > 0 && !imageFailed);
+  const answerable = guardedReady && (!staged || shotIndex === lastShot);
+  const shownSrc = guardedLocator ? currentResolvedPlate?.src : staged ? held?.image?.imageUrl ?? (pictureReplaced ? node.media.imageUrl : staged.imageUrl) : held?.image?.imageUrl ?? node.media.imageUrl;
   const pictureFailed = imageFailed && (!staged || pictureReplaced || !!held?.image);
-  const plateSize = !node.media.video && plate?.src === (staged ? shownSrc : node.media.imageUrl) ? plate : undefined;
+  const plateSize = !node.media.video && plate?.src === (guardedLocator || staged ? shownSrc : node.media.imageUrl) ? plate : undefined;
   const tapBox = stageSize ? pictureBox(stageSize, plateSize) : undefined;
   // Full-size targets around their authored centres. When they cannot all fit without overlapping, or the screen is
   // narrow, the scene uses the visible choice list. A stage with no measured size yet keeps the authored boxes.
   const semanticSpotIds = new Set(node.interaction.type === 'hotspots' ? hotspotAsChoiceIds?.(node.id) ?? [] : []);
   const pictureSpots = node.interaction.type === 'hotspots' ? node.interaction.spots.filter((spot) => !semanticSpotIds.has(spot.id)) : [];
   const placedSpots = node.interaction.type === 'hotspots' && !narrow && tapBox ? layoutHotspots(pictureSpots, tapBox, minTarget) : undefined;
-  const countPlaced = node.interaction.type === 'count' && !narrow && !node.media.video && !pictureFailed && tapBox ? layoutHotspots(node.interaction.targets, tapBox, minTarget) : undefined;
-  const countPictureArea = countPlaced && tapBox && stageSize ? { left: `${tapBox.left / stageSize.width * 100}%`, top: `${tapBox.top / stageSize.height * 100}%`, width: `${tapBox.width / stageSize.width * 100}%`, height: `${tapBox.height / stageSize.height * 100}%` } : undefined;
   const exactPictureBox = step.presentation?.requires.includes(PICTURE_BOX_HOTSPOTS) === true;
   const unmeasuredExactPicture = exactPictureBox && (!plateSize || plateSize.visit !== visit
     || !(plateSize.width > 0 && plateSize.height > 0)
     || !stageSize || !(stageSize.width > 0 && stageSize.height > 0) || pictureFailed);
+  const countPlaced = node.interaction.type === 'count' && !unmeasuredExactPicture && guardedReady && !narrow && !node.media.video && !pictureFailed && tapBox ? layoutHotspots(node.interaction.targets, tapBox, minTarget) : undefined;
+  const countPictureArea = countPlaced && tapBox && stageSize ? { left: `${tapBox.left / stageSize.width * 100}%`, top: `${tapBox.top / stageSize.height * 100}%`, width: `${tapBox.width / stageSize.width * 100}%`, height: `${tapBox.height / stageSize.height * 100}%` } : undefined;
   // The tagged interaction must never use the full-stage fallback as its coordinate plane.
   const plateUnavailable = !node.media.video && (!shownSrc || pictureFailed);
   const hotspotList = unmeasuredExactPicture || narrow || plateUnavailable || (node.interaction.type === 'hotspots' && !!tapBox && tapBox.width > 0 && !placedSpots) || (!!staged && (hotspotsHold || pictureReplaced));
@@ -1112,6 +1147,11 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
       {step.progress && <p className={styles.progress}>{node.type === 'result' ? afrikaans ? 'Uitslag' : 'Result' : `${afrikaans ? 'Toneel' : 'Scene'} ${step.progress.done + 1} ${afrikaans ? 'van' : 'of'} ${step.progress.total}`}</p>}
     </header>
     <div className={styles.sceneFrame}>
+    {guardedLocator && !guardedReady && <p role={currentResolvedPlate && (!currentResolvedPlate.src || imageFailed) ? 'alert' : 'status'}>
+      {currentResolvedPlate && (!currentResolvedPlate.src || imageFailed)
+        ? (afrikaans ? 'Hierdie prent is nie beskikbaar nie.' : 'This picture is unavailable.')
+        : (afrikaans ? 'Prent laai…' : 'Loading picture…')}
+    </p>}
     <div className={styles.stageWrap}>
     <div ref={attachStage} className={`${styles.stage} ${slotGuide ? styles.slotGuide : ''}`} key={`${node.id}:${step.version}`} onClick={(event) => { if (node.interaction.type === 'hotspots' && !hotspotAsChoices?.(node.id) && !held && !hotspotList && answerable && !hotspotsHold && !(event.target as HTMLElement).closest('button, [data-feedback-plate]')) { setAnswerFeedback(undefined); setFeedback(afrikaans ? 'Niks hier nie.' : 'Nothing here'); } }}>
       {node.media.video && !held?.image && !videoFailed ? <video ref={attachVideo} src={node.media.video.url} poster={node.media.video.posterUrl} controls playsInline preload="metadata" muted={muted} onError={onVideoError} onPlay={onVideoPlay} onPause={onVideoPause} onEnded={() => { onVideoEnded(); if (node.media.video?.onEnd === 'advance' && node.interaction.type === 'continue') void answer({ kind: 'continue' }); }} />

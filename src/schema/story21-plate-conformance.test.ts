@@ -90,3 +90,43 @@ describe('Story 2.1 picture-choice handoff', () => {
     expect(checkStep(unnamed)).toMatchObject({ ok: false, reason: 'invalid' });
   });
 });
+
+describe('Strict picture-box Count', () => {
+  const fixture = () => {
+    const picture = nativePicture();
+    return { ...picture, presentation: { requires: [PICTURE_BOX_HOTSPOTS, 'interactions.count@1'] },
+      node: { ...picture.node, task: { text: 'Count the marked objects.' },
+        accessiblePrompt: 'Use the named objects.',
+        interaction: { type: 'count', targets: picture.node.interaction.spots } } };
+  };
+
+  it('accepts the exact declared pair and preserves labelled rectangles', () => {
+    const step = fixture();
+    expect(checkStep(step)).toMatchObject({ ok: true, step: { presentation: step.presentation,
+      node: { interaction: step.node.interaction, media: step.node.media } } });
+  });
+
+  it('rejects missing capability halves, the wrong interaction and unknown Count versions', () => {
+    const step = fixture();
+    for (const requires of [[PICTURE_BOX_HOTSPOTS], ['interactions.count@1']]) {
+      expect(checkStep({ ...step, presentation: { requires } })).toMatchObject({ ok: false, reason: 'invalid' });
+    }
+    expect(checkStep({ ...step, node: nativePicture().node })).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(checkStep({ ...step, presentation: { requires: [PICTURE_BOX_HOTSPOTS, 'interactions.count@2'] } }))
+      .toMatchObject({ ok: false, reason: 'unsupported', missing: ['interactions.count@2'] });
+  });
+
+  it('rejects missing alt and client-controlled progress in the strict contract', () => {
+    const step = fixture();
+    expect(checkStep({ ...step, node: { ...step.node, media: { ...step.node.media, alt: ' ' } } }))
+      .toMatchObject({ ok: false, reason: 'invalid' });
+    expect(checkStep({ ...step, node: { ...step.node, interaction: {
+      ...step.node.interaction, local: { found: ['bridge'] },
+    } } })).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
+  it('keeps standalone native Count accepted without using the strict contract', () => {
+    const step = fixture();
+    expect(checkStep({ ...step, presentation: { requires: ['stage.picture@1'] } })).toMatchObject({ ok: true });
+  });
+});
