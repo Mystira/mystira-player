@@ -97,15 +97,22 @@ for (const missing of ['base', 'cover'] as const) {
   });
 }
 
-test('motion reveal stops waiting for artwork that never arrives', async ({ page }) => {
+test('motion reveal stops waiting for artwork, and never moves it once the clue is out', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.route('**/__e2e__/motion-*.svg', () => {});
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/__e2e__/motion-*.svg', async route => { await held; await fulfill(route); });
   await openHarness(page);
   const player = page.locator('mystira-player');
+  const cover = player.locator('[data-motion-reveal]');
   await player.getByRole('button', { name: 'Lift the lid', exact: true }).click();
   await page.clock.fastForward(3000);
   await expect(player.getByText(clue)).toHaveCount(0);
   await page.clock.fastForward(1500);
   await expect(player.getByText(clue)).toBeVisible();
   await expect(player.getByRole('button', { name: 'Next', exact: true })).toBeEnabled();
+  release();
+  await expect(cover).toHaveAttribute('style', /translate/);
+  await expect(cover).toHaveCSS('transition-duration', '0s');
+  await expect(player.getByText(clue)).toBeVisible();
 });

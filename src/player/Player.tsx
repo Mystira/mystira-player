@@ -542,20 +542,25 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
   // The cut-out mounts only once the picture is measured, so its own load means both are on screen.
   const [motionArt, setMotionArt] = useState<{ visit: string; state: 'ready' | 'failed' }>();
   const motionArtState = imageFailed ? 'failed' : motionArt?.visit === visit ? motionArt.state : 'loading';
-  const moving = motionHeld && motionArtState === 'ready';
-  const [motionCompletedVisit, setMotionCompletedVisit] = useState<string>();
-  const waitForMotion = motionHeld && motionCompletedVisit !== visit;
+  // Once the clue is out the reveal is over: artwork that loads later appears in its final place, `still`, without moving.
+  const [motionDone, setMotionDone] = useState<{ visit: string; still: boolean }>();
+  const motionResult = motionHeld && motionDone?.visit === visit ? motionDone : undefined;
+  const motionFinished = !!motionResult;
+  const motionStill = !!motionResult?.still;
+  const moved = motionHeld && (motionArtState === 'ready' || motionStill);
+  const waitForMotion = motionHeld && !motionFinished;
   useEffect(() => {
-    if (!motionHeld || !motion) { setMotionCompletedVisit(undefined); return; }
+    if (!motionHeld || !motion) { setMotionDone(undefined); return; }
+    if (motionFinished) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const complete = () => setMotionCompletedVisit(visit);
+    const complete = () => setMotionDone({ visit, still: motionArtState !== 'ready' });
     const change = () => { if (preference.matches) complete(); };
     // Artwork that failed, or never arrives, must not keep the clue from the child.
     if (preference.matches || motionArtState === 'failed') { complete(); return; }
     const timer = window.setTimeout(complete, motionArtState === 'ready' ? motion.durationMs : MOTION_ART_WAIT_MS);
     preference.addEventListener('change', change);
     return () => { clearTimeout(timer); preference.removeEventListener('change', change); };
-  }, [motion, motionHeld, motionArtState, visit]);
+  }, [motion, motionHeld, motionArtState, motionFinished, visit]);
   const guardedLocator = resolvePlateImage && step?.presentation?.requires.includes(PICTURE_BOX_HOTSPOTS)
     ? step.node.media.imageUrl : undefined;
   const guardedSession = guardedLocator ? step?.sessionId : undefined;
@@ -1189,8 +1194,8 @@ export function Player({ engine, startRequest, resumeSessionId, notesEnabled = f
           onError={() => setMotionArt({ visit, state: 'failed' })}
           style={{ left: `${motion.from.x * 100}%`, top: `${motion.from.y * 100}%`,
             width: `${motion.width * 100}%`, height: `${motion.height * 100}%`,
-            transitionDuration: `${motion.durationMs}ms`,
-            transform: moving ? `translate(${(motion.to.x - motion.from.x) / motion.width * 100}%, ${(motion.to.y - motion.from.y) / motion.height * 100}%)` : undefined }} />
+            transitionDuration: motionStill ? '0ms' : `${motion.durationMs}ms`,
+            transform: moved ? `translate(${(motion.to.x - motion.from.x) / motion.width * 100}%, ${(motion.to.y - motion.from.y) / motion.height * 100}%)` : undefined }} />
       </div>}
       {characters.map((character) => <button className={`${styles.character} ${styles[character.position]} ${reaction === character.id ? styles.reaction : ''}`} key={JSON.stringify(['cast', staged?.id ?? null, character.id])} type="button" disabled={!character.reactions?.length} aria-label={`${character.alt}${character.reactions?.length ? ', react' : ''}`} onClick={() => { setReaction(character.id); playReaction(); if (reactionTimer.current) clearTimeout(reactionTimer.current); reactionTimer.current = setTimeout(() => setReaction(undefined), 450); }}><img src={character.imageUrl} alt="" /></button>)}
       {node.interaction.type === 'roll' && answerable && <div className={`${styles.rollPanel} ${node.interaction.state === 'resolved' ? styles.rollResolved : ''}`} role="region" aria-label="Roll challenge" tabIndex={0} data-answer-group="">
