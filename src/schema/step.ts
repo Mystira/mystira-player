@@ -12,7 +12,7 @@ import type { Step } from '../engine/types';
 export const PICTURE_BOX_HOTSPOTS = 'hotspots.picture-box@1' as const;
 
 // Frozen at runtime as well as typed readonly: it is the single source of what this Player supports, and no caller can widen it.
-export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', 'interactions.sequence@1', 'interactions.pattern@1', 'interactions.keypad@1', 'interactions.inspect@1', 'interactions.count@1', PICTURE_BOX_HOTSPOTS] as const);
+export const PLAYER_CAPABILITIES = Object.freeze(['stage.picture@1', 'stage.layers@1', 'stage.cast@1', 'stage.hotspots@1', 'audio.clips@1', 'feedback.lines@1', 'speakers.bound@1', 'stage.shots@1', 'interactions.sequence@1', 'interactions.pattern@1', 'interactions.keypad@1', 'interactions.inspect@1', 'interactions.count@1', PICTURE_BOX_HOTSPOTS, 'hotspots.motion-reveal@1'] as const);
 export type Capability = `${string}@${number}`;
 
 const CapabilitySchema = z.string().regex(/^[a-z][a-z0-9.-]*@[1-9][0-9]*$/, 'Capabilities are named <name>@<major>');
@@ -134,6 +134,16 @@ export function checkStep(raw: unknown, supported: readonly string[] = PLAYER_CA
     }
     if (scene.accessiblePrompt && !(scene.type === 'check' ? scene.question?.text : scene.task?.text)?.trim()) {
       return { ok: false, reason: 'invalid', sceneId, message: 'An accessible picture-box prompt requires a displayed instruction.' };
+    }
+  }
+  const interaction = node.data.interaction;
+  const motionSpots = interaction.type === 'hotspots' ? interaction.spots.filter(spot => spot.reveal?.motion) : [];
+  if (requires.includes('hotspots.motion-reveal@1') || motionSpots.length) {
+    if (!requires.includes('hotspots.motion-reveal@1') || interaction.type !== 'hotspots' || !interaction.local
+      || node.data.type !== 'scene' || node.data.autoAdvance || !node.data.media.imageUrl || node.data.media.video
+      || node.data.media.shots || requires.includes(PICTURE_BOX_HOTSPOTS) || motionSpots.length !== 1
+      || interaction.local.correctId !== motionSpots[0]?.id || !motionSpots[0]?.reveal?.text.trim()) {
+      return { ok: false, reason: 'invalid', sceneId, message: 'Motion reveal requires one tagged practice hotspot on a static picture.' };
     }
   }
   const { presentation, ...rest } = shell.data;
